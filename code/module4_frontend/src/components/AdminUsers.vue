@@ -39,7 +39,7 @@ onMounted(load)
     <h2>注册用户管理</h2>
     <form class="admin-search" @submit.prevent="search">
       <label>搜索邮箱或昵称<input v-model="query" maxlength="100" :disabled="busy"></label>
-      <button :disabled="busy">搜索</button>
+      <button type="submit" :disabled="busy">搜索</button>
     </form>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
     <p v-if="notice" role="status">{{ notice }}</p>

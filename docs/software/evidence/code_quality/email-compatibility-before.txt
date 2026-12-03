@@ -1,0 +1,64 @@
+.FFF..                                                                   [100%]
+================================== FAILURES ===================================
+_ test_admin_parser_preserves_existing_grammar_and_length_boundary[a@b..-True] _
+
+email = 'a@b..', expected = True
+
+    @pytest.mark.parametrize(("email", "expected"), [
+        ("a@b.c", True), ("a@b..", True), ("a@...", True), ("a@b.c.", True),
+        ("a@" + "b" * 250 + ".c", True), ("a@" + "b" * 251 + ".c", False),
+    ])
+    def test_admin_parser_preserves_existing_grammar_and_length_boundary(email, expected):
+        # The legacy regex allows dots on either side of its separating dot.
+        # This refactoring must not silently introduce a stricter email policy.
+>       assert admin_cli.valid_email(email) is expected
+E       AssertionError: assert False is True
+E        +  where False = <function valid_email at 0x000002DA9308E400>('a@b..')
+E        +    where <function valid_email at 0x000002DA9308E400> = admin_cli.valid_email
+
+tests\architecture\test_quality_regressions.py:77: AssertionError
+_ test_admin_parser_preserves_existing_grammar_and_length_boundary[a@...-True] _
+
+email = 'a@...', expected = True
+
+    @pytest.mark.parametrize(("email", "expected"), [
+        ("a@b.c", True), ("a@b..", True), ("a@...", True), ("a@b.c.", True),
+        ("a@" + "b" * 250 + ".c", True), ("a@" + "b" * 251 + ".c", False),
+    ])
+    def test_admin_parser_preserves_existing_grammar_and_length_boundary(email, expected):
+        # The legacy regex allows dots on either side of its separating dot.
+        # This refactoring must not silently introduce a stricter email policy.
+>       assert admin_cli.valid_email(email) is expected
+E       AssertionError: assert False is True
+E        +  where False = <function valid_email at 0x000002DA9308E400>('a@...')
+E        +    where <function valid_email at 0x000002DA9308E400> = admin_cli.valid_email
+
+tests\architecture\test_quality_regressions.py:77: AssertionError
+_ test_admin_parser_preserves_existing_grammar_and_length_boundary[a@b.c.-True] _
+
+email = 'a@b.c.', expected = True
+
+    @pytest.mark.parametrize(("email", "expected"), [
+        ("a@b.c", True), ("a@b..", True), ("a@...", True), ("a@b.c.", True),
+        ("a@" + "b" * 250 + ".c", True), ("a@" + "b" * 251 + ".c", False),
+    ])
+    def test_admin_parser_preserves_existing_grammar_and_length_boundary(email, expected):
+        # The legacy regex allows dots on either side of its separating dot.
+        # This refactoring must not silently introduce a stricter email policy.
+>       assert admin_cli.valid_email(email) is expected
+E       AssertionError: assert False is True
+E        +  where False = <function valid_email at 0x000002DA9308E400>('a@b.c.')
+E        +    where <function valid_email at 0x000002DA9308E400> = admin_cli.valid_email
+
+tests\architecture\test_quality_regressions.py:77: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 17 warnings
+  D:\ecnu\AI_Puzzle_Mate\.venv\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_quality_regressions.py::test_admin_parser_preserves_existing_grammar_and_length_boundary[a@b..-True]
+FAILED tests/architecture/test_quality_regressions.py::test_admin_parser_preserves_existing_grammar_and_length_boundary[a@...-True]
+FAILED tests/architecture/test_quality_regressions.py::test_admin_parser_preserves_existing_grammar_and_length_boundary[a@b.c.-True]
+3 failed, 3 passed, 11 deselected, 17 warnings in 0.49s

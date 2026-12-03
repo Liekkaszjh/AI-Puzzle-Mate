@@ -28,6 +28,7 @@ test('administrator can find, edit and disable registered players', async ({ pag
   await expect(page.getByRole('button', { name: '开始新的一局' })).toHaveCount(0)
 
   await page.getByLabel('搜索邮箱或昵称').fill(playerEmail)
+  await expect(page.getByRole('button', { name: '搜索', exact: true })).toHaveAttribute('type', 'submit')
   await page.getByRole('button', { name: '搜索' }).click()
   await expect(page.getByText(playerEmail, { exact: true })).toBeVisible()
   await page.getByLabel(`${playerEmail} 的昵称`).fill('已管理玩家')

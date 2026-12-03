@@ -1,0 +1,65 @@
+{
+  "component": {
+    "key": "ai-puzzle-mate-faf49a9",
+    "name": "AI Puzzle Mate",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "coverage",
+        "value": "69.2",
+        "bestValue": false
+      },
+      {
+        "metric": "alert_status",
+        "value": "OK"
+      },
+      {
+        "metric": "bugs",
+        "value": "9",
+        "bestValue": false
+      },
+      {
+        "metric": "complexity",
+        "value": "569"
+      },
+      {
+        "metric": "code_smells",
+        "value": "1",
+        "bestValue": false
+      },
+      {
+        "metric": "duplicated_lines_density",
+        "value": "0.0",
+        "bestValue": true
+      },
+      {
+        "metric": "cognitive_complexity",
+        "value": "485",
+        "bestValue": false
+      },
+      {
+        "metric": "ncloc",
+        "value": "2178"
+      },
+      {
+        "metric": "files",
+        "value": "43"
+      },
+      {
+        "metric": "vulnerabilities",
+        "value": "1",
+        "bestValue": false
+      },
+      {
+        "metric": "security_hotspots",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "sqale_index",
+        "value": "20",
+        "bestValue": false
+      }
+    ]
+  }
+}

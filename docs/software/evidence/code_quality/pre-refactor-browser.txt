@@ -1,0 +1,146 @@
+
+> puzzle-mate-frontend@0.2.0 test:e2e
+> playwright test quality.spec.js admin.spec.js
+
+[WebServer] INFO:     Started server process [41028]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+[WebServer] (node:21704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:30304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  x  1 e2e\admin.spec.js:9:1 › administrator can find, edit and disable registered players (5.8s)
+(node:39500) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 e2e\quality.spec.js:12:1 › form submit intent stays explicit through login, setup and game controls (5.2s)
+(node:44664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 e2e\quality.spec.js:31:1 › roundtable decorations retain a generic font fallback (5.6s)
+
+
+  1) e2e\admin.spec.js:9:1 › administrator can find, edit and disable registered players ───────────
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: '搜索', exact: true })
+    Expected: "submit"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: '搜索', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: '搜索', exact: true })
+        14 × locator resolved to <button>搜索</button>
+           - unexpected value "null"
+
+
+      29 |
+      30 |   await page.getByLabel('搜索邮箱或昵称').fill(playerEmail)
+    > 31 |   await expect(page.getByRole('button', { name: '搜索', exact: true })).toHaveAttribute('type', 'submit')
+         |                                                                       ^
+      32 |   await page.getByRole('button', { name: '搜索' }).click()
+      33 |   await expect(page.getByText(playerEmail, { exact: true })).toBeVisible()
+      34 |   await page.getByLabel(`${playerEmail} 的昵称`).fill('已管理玩家')
+        at D:\ecnu\AI_Puzzle_Mate\code\module4_frontend\e2e\admin.spec.js:31:71
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\admin-administrator-can-fi-fcb33--disable-registered-players\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\admin-administrator-can-fi-fcb33--disable-registered-players\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\admin-administrator-can-fi-fcb33--disable-registered-players\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\admin-administrator-can-fi-fcb33--disable-registered-players\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e\quality.spec.js:12:1 › form submit intent stays explicit through login, setup and game controls 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: '邮箱登录' })
+    Expected: "submit"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: '邮箱登录' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: '邮箱登录' })
+        14 × locator resolved to <button class="primary">邮箱登录</button>
+           - unexpected value "null"
+
+
+      12 | test('form submit intent stays explicit through login, setup and game controls', async ({ page }) => {
+      13 |   await page.goto('/')
+    > 14 |   await expect(page.getByRole('button', { name: '邮箱登录' })).toHaveAttribute('type', 'submit')
+         |                                                            ^
+      15 |   await register(page)
+      16 |   for (const name of ['保存我的昵称', '修改密码', '开始新的一局']) {
+      17 |     await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('type', 'submit')
+        at D:\ecnu\AI_Puzzle_Mate\code\module4_frontend\e2e\quality.spec.js:14:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\quality-form-submit-intent-6e4bd-gin-setup-and-game-controls\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\quality-form-submit-intent-6e4bd-gin-setup-and-game-controls\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\quality-form-submit-intent-6e4bd-gin-setup-and-game-controls\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\quality-form-submit-intent-6e4bd-gin-setup-and-game-controls\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e\quality.spec.js:31:1 › roundtable decorations retain a generic font fallback ──────────────
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator: locator('.table-mark')
+    Expected pattern: /,\s*serif$/
+    Received string:  "Georgia"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveCSS" locator('.table-mark') with timeout 5000ms
+      - waiting for locator('.table-mark')
+        13 × locator resolved to <span class="table-mark" data-v-9df1f1b2="">SLOW THINKING CLUB</span>
+           - unexpected value "Georgia"
+
+
+      34 |   await page.getByRole('button', { name: '开始新的一局' }).click()
+      35 |   for (const selector of ['.table-mark', '.soup-bowl']) {
+    > 36 |     await expect(page.locator(selector)).toHaveCSS('font-family', /,\s*serif$/)
+         |                                          ^
+      37 |     await expect(page.locator(selector)).toBeVisible()
+      38 |   }
+      39 | })
+        at D:\ecnu\AI_Puzzle_Mate\code\module4_frontend\e2e\quality.spec.js:36:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\quality-roundtable-decorat-e6f17-ain-a-generic-font-fallback\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\quality-roundtable-decorat-e6f17-ain-a-generic-font-fallback\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\quality-roundtable-decorat-e6f17-ain-a-generic-font-fallback\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\quality-roundtable-decorat-e6f17-ain-a-generic-font-fallback\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    e2e\admin.spec.js:9:1 › administrator can find, edit and disable registered players ────────────
+    e2e\quality.spec.js:12:1 › form submit intent stays explicit through login, setup and game controls 
+    e2e\quality.spec.js:31:1 › roundtable decorations retain a generic font fallback ───────────────

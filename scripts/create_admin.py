@@ -2,7 +2,6 @@
 import argparse
 import getpass
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -11,6 +10,18 @@ sys.path.insert(0, str(ROOT / "code"))
 
 from llm import load_env
 from module3_host.storage import AuthError, Repository
+
+
+def valid_email(email):
+    """Match the CLI's existing email grammar in bounded, linear time."""
+    if len(email) > 254 or any(character.isspace() for character in email):
+        return False
+    local, separator, domain = email.partition("@")
+    if not local or not separator or "@" in domain:
+        return False
+    # The old grammar requires a dot with at least one character on each side;
+    # those surrounding characters may themselves be dots.
+    return "." in domain[1:-1]
 
 
 def main():
@@ -22,7 +33,7 @@ def main():
     parser.add_argument("--database", default=os.getenv("DATABASE_PATH", "data/puzzle-mate.sqlite3"))
     args = parser.parse_args()
     email = args.email.strip().lower()
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) or len(email) > 254:
+    if not valid_email(email):
         parser.error("邮箱格式无效")
     name = args.name.strip()
     if not 1 <= len(name) <= 30:

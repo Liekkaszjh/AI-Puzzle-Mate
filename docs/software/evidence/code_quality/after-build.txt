@@ -1,0 +1,13 @@
+
+> puzzle-mate-frontend@0.2.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 19 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.37 kB │ gzip:  0.29 kB
+dist/assets/index-BU-4-EBi.css  12.29 kB │ gzip:  3.59 kB
+dist/assets/index-DqmeLKfl.js   88.87 kB │ gzip: 34.50 kB
+✓ built in 336ms

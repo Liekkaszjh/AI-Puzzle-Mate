@@ -99,18 +99,18 @@ onMounted(() => run(async () => {
           <label>邮箱<input v-model.trim="email" type="email" autocomplete="email" maxlength="254" required :disabled="busy"></label>
           <label v-if="authMode === 'register'">注册昵称<input v-model.trim="name" maxlength="30" required :disabled="busy"></label>
           <label>密码<input v-model="password" type="password" :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'" :minlength="authMode === 'register' ? 8 : undefined" maxlength="128" required :disabled="busy"></label>
-          <button class="primary" :disabled="busy">{{ authMode === 'register' ? '创建账号' : '邮箱登录' }}</button>
+          <button type="submit" class="primary" :disabled="busy">{{ authMode === 'register' ? '创建账号' : '邮箱登录' }}</button>
         </form>
         <template v-else>
           <form class="profile" @submit.prevent="run(async () => { user = await api('users/me', { display_name: name }, 'PATCH') })">
             <label>{{ isAdmin ? '管理员昵称' : '玩家昵称' }}<input v-model="name" maxlength="30" required :disabled="busy"></label>
-            <button :disabled="busy">保存我的昵称</button>
+            <button type="submit" :disabled="busy">保存我的昵称</button>
           </form>
           <button :disabled="busy" @click="signOut">退出登录</button>
           <form class="account-form password-form" @submit.prevent="updatePassword">
             <label>当前密码<input v-model="currentPassword" type="password" autocomplete="current-password" required :disabled="busy"></label>
             <label>新密码<input v-model="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required :disabled="busy"></label>
-            <button :disabled="busy">修改密码</button>
+            <button type="submit" :disabled="busy">修改密码</button>
           </form>
         </template>
       </section>
@@ -122,7 +122,7 @@ onMounted(() => run(async () => {
           <label v-if="playMode === 'coop'">AI 队友人数<select v-model.number="teammateCount" :disabled="busy"><option :value="1">1 位队友</option><option :value="2">2 位队友</option><option :value="3">3 位队友</option></select></label>
           <label>题目来源<select v-model="source" :disabled="busy"><option value="existing">随机已有题目</option><option value="new" :disabled="state.mode === 'demo'">生成并审核新题</option></select></label>
           <label v-if="source === 'new'">故事主题<input v-model="theme" maxlength="100" required :disabled="busy" placeholder="例如：校园里的误会"></label>
-          <button class="primary" :disabled="busy">{{ busy ? '处理中……' : '开始新的一局' }}</button>
+          <button type="submit" class="primary" :disabled="busy">{{ busy ? '处理中……' : '开始新的一局' }}</button>
         </form>
         <small v-if="state.mode === 'demo'">演示模式使用内置题和关键词判定，评分仅供体验。</small>
       </section>
@@ -130,8 +130,8 @@ onMounted(() => run(async () => {
         <div class="game-grid"><div class="table-column"><GameTable :state="state" :busy="busy" :speaker="speaker"/>
         <section v-if="playing" class="panel controls">
           <template v-if="state.next_actor === 'teammate'"><p>轮到 {{ state.next_teammate?.name || 'AI 队友' }} 提问。若上次失败，可继续此回合。</p><button class="primary" :disabled="busy" @click="run(teammate)">继续队友回合</button></template>
-          <form @submit.prevent="ask"><label for="question">你的问题（是 / 否 / 无关）</label><textarea id="question" v-model="text" maxlength="300" required :disabled="busy || !playerTurn" placeholder="这与他的身高有关吗？"/><button class="primary" :disabled="busy || !playerTurn">提问</button></form>
-          <details><summary>我要提交完整还原</summary><form @submit.prevent="run(async () => { speaker = 'host'; state = await api('final', { text: answer }) })"><label for="answer">请写出完整故事与原因</label><textarea id="answer" v-model="answer" maxlength="1500" required :disabled="busy || !playerTurn"/><button :disabled="busy || !playerTurn">提交答案并评分</button></form></details>
+          <form @submit.prevent="ask"><label for="question">你的问题（是 / 否 / 无关）</label><textarea id="question" v-model="text" maxlength="300" required :disabled="busy || !playerTurn" placeholder="这与他的身高有关吗？"/><button type="submit" class="primary" :disabled="busy || !playerTurn">提问</button></form>
+          <details><summary>我要提交完整还原</summary><form @submit.prevent="run(async () => { speaker = 'host'; state = await api('final', { text: answer }) })"><label for="answer">请写出完整故事与原因</label><textarea id="answer" v-model="answer" maxlength="1500" required :disabled="busy || !playerTurn"/><button type="submit" :disabled="busy || !playerTurn">提交答案并评分</button></form></details>
           <button class="subtle" :disabled="busy" @click="run(async () => { state = await api('reveal', {}) })">结束本局并揭晓汤底</button>
         </section>
         </div><ConversationLog :history="state.history"/></div>

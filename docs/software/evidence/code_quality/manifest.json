@@ -1,0 +1,237 @@
+{
+  "description": "Original browser screenshots and real tool/API output; no rendered mock screenshots. Timestamps below are saved-file modification times.",
+  "timezone": "Asia/Shanghai",
+  "files": {
+    "after-analyses.json": {
+      "sha256": "102e792b6da75fbc3a6e84536390bb7d3fdcc465c01dea87d0d5f0fbea27714e",
+      "bytes": 1528,
+      "saved_at": "2026-11-26T10:34:24.186044+08:00"
+    },
+    "after-browser.txt": {
+      "sha256": "06667884c908ab872954f94451ee459b3c7449ab4a357469dad978cf3f9af57f",
+      "bytes": 1460,
+      "saved_at": "2026-11-26T10:26:06.868121+08:00"
+    },
+    "after-build.txt": {
+      "sha256": "5419dabf30c386a213987847309a977aadfdb7f4abe4e7358074fdb5a4d6e715",
+      "bytes": 407,
+      "saved_at": "2026-11-26T10:25:56.482924+08:00"
+    },
+    "after-coverage-measures.json": {
+      "sha256": "4fb4f2c7268e01e50b4970b9235583a81ae16ad61b43be4ba70e8f0626f7bbcc",
+      "bytes": 448,
+      "saved_at": "2026-11-26T10:34:50.357872+08:00"
+    },
+    "after-coverage.txt": {
+      "sha256": "33fe088397bb380e5739a714b83213603e63bab5c27c7f067cc1f77a6f4db2bf",
+      "bytes": 2211,
+      "saved_at": "2026-11-26T10:34:03.196509+08:00"
+    },
+    "after-coverage.xml": {
+      "sha256": "67f3ea278251ef841975190caed44b3dbdaf87181727d79d6b36d0613a3814aa",
+      "bytes": 47888,
+      "saved_at": "2026-11-26T10:34:02.957051+08:00"
+    },
+    "after-frontend-tests.txt": {
+      "sha256": "c289ae8cf40476f2cbca1dc337dd7888138c7540c56cf814b9b30b9bd50c4e3d",
+      "bytes": 330,
+      "saved_at": "2026-11-26T10:25:55.606485+08:00"
+    },
+    "after-gate-definition.json": {
+      "sha256": "323c1615325f75218b1b47bbd999b2e114e30e962c9dbcd1ad38c7dcbe2a541b",
+      "bytes": 78,
+      "saved_at": "2026-11-26T10:34:50.299678+08:00"
+    },
+    "after-gate.json": {
+      "sha256": "71f1b239ecaeeb07c4ce960fe9592dc479f261060c10f0cbbe4b76df6bb366e9",
+      "bytes": 822,
+      "saved_at": "2026-11-26T10:34:24.170018+08:00"
+    },
+    "after-history.png": {
+      "sha256": "2ccf4b0fde5e531fd5b63640a91bd74fcbfb70d5fe24a40c518f5c2229c68906",
+      "bytes": 68280,
+      "saved_at": "2026-11-26T10:35:24.547699+08:00",
+      "url": "http://127.0.0.1:9000/summary/overall?id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "after-issues.json": {
+      "sha256": "f33ce11376c804e9fb5cbd44db3edd62bf087655bffd1e23ce991552720cf6c7",
+      "bytes": 37,
+      "saved_at": "2026-11-26T10:34:24.237612+08:00"
+    },
+    "after-issues.png": {
+      "sha256": "11c02d4ab0b73bf0f0d78edce090cf3b64eeeda50af2b5926574edf8574914d9",
+      "bytes": 45456,
+      "saved_at": "2026-11-26T10:27:25.962606+08:00",
+      "url": "http://127.0.0.1:9000/project/issues?issueStatuses=OPEN%2CCONFIRMED&id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "after-measures.json": {
+      "sha256": "236716eac41b1c77fe06fb9d14147698b0a89df3f5e7ad938c2628e9ad71841f",
+      "bytes": 1298,
+      "saved_at": "2026-11-26T10:34:24.139533+08:00"
+    },
+    "after-metrics.png": {
+      "sha256": "821a517f59577fc9fc103ee5f44d156fe85b12319d255d621dda91a6689ff150",
+      "bytes": 61712,
+      "saved_at": "2026-11-26T10:35:20.587900+08:00",
+      "url": "http://127.0.0.1:9000/summary/overall?id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "after-mode.json": {
+      "sha256": "796790d48470dd308dade2182b733b6021a892ec4787752c7198d50b31f54651",
+      "bytes": 174,
+      "saved_at": "2026-11-26T10:34:50.241584+08:00"
+    },
+    "after-overview.png": {
+      "sha256": "fc1b0d0852e342c4eb2beb278f566c60dd470a7f8f3f6524072ba55ee467abb9",
+      "bytes": 56295,
+      "saved_at": "2026-11-26T10:35:06.056381+08:00",
+      "url": "http://127.0.0.1:9000/summary/overall?id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "after-playwright.png": {
+      "sha256": "e0fc94c265da6d80cc9bd0549d0520b09da688771311c64a50efdd7cf000c0ce",
+      "bytes": 71045,
+      "saved_at": "2026-11-26T10:28:29.766336+08:00",
+      "url": "http://127.0.0.1:9323/",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "after-profiles.json": {
+      "sha256": "7fa72e309131602921f78069208b94879e1176319941e7026189b5123d685c6e",
+      "bytes": 13175,
+      "saved_at": "2026-11-26T10:34:24.208627+08:00"
+    },
+    "after-resolved.json": {
+      "sha256": "c8fde3aed1398f32d51cd9eb8b94bd0b619437123586d88073b184462991887d",
+      "bytes": 17403,
+      "saved_at": "2026-11-26T10:34:50.183300+08:00"
+    },
+    "after-scanner.log": {
+      "sha256": "86662a4948384c6a090e1f98b85289fd0360c47ee7fe44c1b5645a633c34aaa1",
+      "bytes": 10638,
+      "saved_at": "2026-11-26T10:34:23.508657+08:00"
+    },
+    "after-sources.json": {
+      "sha256": "f5d34d28158d138d3f95df62b3e338d731634cc9966a763a3b2bdd9c341a2cd5",
+      "bytes": 6467,
+      "saved_at": "2026-11-26T10:34:24.253733+08:00"
+    },
+    "after-status.json": {
+      "sha256": "13ce32d28ec741545f46ce1df724ab5cfa3de4637489c2589e8098607eb3203b",
+      "bytes": 98,
+      "saved_at": "2026-11-26T10:34:24.121443+08:00"
+    },
+    "after-teammates.json": {
+      "sha256": "1658e69c8855fb29fe000c8c6175ccce1d32d4346e12c1fdbb62e3836c06d4c0",
+      "bytes": 425,
+      "saved_at": "2026-11-26T10:26:47.861141+08:00"
+    },
+    "after-tests.txt": {
+      "sha256": "5d9944414ec490a42e9ac7aac158a0ea6285eef7d48121c4386ddd7fc00032cc",
+      "bytes": 713,
+      "saved_at": "2026-11-26T10:34:02.575563+08:00"
+    },
+    "after-tests.xml": {
+      "sha256": "3a9c8da307250b1ff9a9534b90e646fce3a1c99fe9aff9c3b522c34a54e96fab",
+      "bytes": 15196,
+      "saved_at": "2026-11-26T10:34:02.503305+08:00"
+    },
+    "before-analyses.json": {
+      "sha256": "284f2c76512c340782e3c3ff9813976fcbba5caa9f095e2c97a2346d437e8781",
+      "bytes": 737,
+      "saved_at": "2026-11-26T10:22:02.082125+08:00"
+    },
+    "before-coverage.txt": {
+      "sha256": "33fe088397bb380e5739a714b83213603e63bab5c27c7f067cc1f77a6f4db2bf",
+      "bytes": 2211,
+      "saved_at": "2026-11-26T10:19:11.394765+08:00"
+    },
+    "before-gate.json": {
+      "sha256": "3c0405384e6111a1e5d21e429559ddda5f5175fa9944561e0c3656d6597ccf75",
+      "bytes": 141,
+      "saved_at": "2026-11-26T10:22:02.051729+08:00"
+    },
+    "before-issues.json": {
+      "sha256": "b6c70c77661991c056257b1c625285b1db1b0ab5068e8274ed974bb4ca6b5909",
+      "bytes": 14917,
+      "saved_at": "2026-11-26T10:22:02.148630+08:00"
+    },
+    "before-issues.png": {
+      "sha256": "9e0c0eacd46eebe2bae87c2030329d8b2cadd73faf7c1ac20cacd92782c34556",
+      "bytes": 55568,
+      "saved_at": "2026-11-26T10:22:50.607083+08:00",
+      "url": "http://127.0.0.1:9000/project/issues?issueStatuses=OPEN%2CCONFIRMED&id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "before-measures.json": {
+      "sha256": "ea29d49123628e24ed33712c38bfcea7fe250295c985d26caf31fa91d3ada8b1",
+      "bytes": 1303,
+      "saved_at": "2026-11-26T10:22:02.021614+08:00"
+    },
+    "before-overview.png": {
+      "sha256": "c659c000b0d2d706f55fa657fc26d47d66c6dc0cbfaf222dd3f8b3e959a29ff1",
+      "bytes": 54100,
+      "saved_at": "2026-11-26T10:22:56.757056+08:00",
+      "url": "http://127.0.0.1:9000/summary/overall?id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "before-profiles.json": {
+      "sha256": "0c6e2baf9e0e4a2bea15dff360fc70a941f1d31ba1ef7f0f520824932c8d779a",
+      "bytes": 13175,
+      "saved_at": "2026-11-26T10:22:02.104724+08:00"
+    },
+    "before-scanner.log": {
+      "sha256": "57b2964b7a48fbe6e9660b7fb4c8082cc5f9a4fa03a5211d1c77769e550fe848",
+      "bytes": 10134,
+      "saved_at": "2026-11-26T10:22:01.382838+08:00"
+    },
+    "before-security.png": {
+      "sha256": "1da5055565c5b5ff50950bc80ddc4d0b8c50f029a7c5eb013b89d663cf58d8c0",
+      "bytes": 40845,
+      "saved_at": "2026-11-26T10:22:46.488934+08:00",
+      "url": "http://127.0.0.1:9000/project/issues?issueStatuses=OPEN%2CCONFIRMED&impactSoftwareQualities=SECURITY&id=ai-puzzle-mate-faf49a9",
+      "capture": "cua browser screenshot, unmodified PNG"
+    },
+    "before-sources.json": {
+      "sha256": "175ca6a19f8c54ba99551a04cd4f0dcbe6879f3e4190ad16339b9b3b7bf61ae6",
+      "bytes": 6230,
+      "saved_at": "2026-11-26T10:22:02.164815+08:00"
+    },
+    "before-status.json": {
+      "sha256": "13ce32d28ec741545f46ce1df724ab5cfa3de4637489c2589e8098607eb3203b",
+      "bytes": 98,
+      "saved_at": "2026-11-26T10:22:02.004821+08:00"
+    },
+    "before-tests.txt": {
+      "sha256": "bae3563c00d34579bc7e297be21c4301e38c6dcf7e7dadff0ec925b8a2065070",
+      "bytes": 712,
+      "saved_at": "2026-11-26T10:19:10.755418+08:00"
+    },
+    "before-tests.xml": {
+      "sha256": "607bb0e97154a46b07f819487cb7ea783a553fa1510836001cd21698e73a5c2e",
+      "bytes": 12501,
+      "saved_at": "2026-11-26T10:19:10.671011+08:00"
+    },
+    "email-compatibility-before.txt": {
+      "sha256": "532b3393d07de281ace0d94da5bb9c0daa4070f200818f0bb61840393a4936c3",
+      "bytes": 4013,
+      "saved_at": "2026-11-26T10:33:39.633229+08:00"
+    },
+    "legacy-unit-collection.txt": {
+      "sha256": "8407d6d45d22bc48ad78f1af3278ec71433367fc28e5e1e56e5f747fafcdab1e",
+      "bytes": 3547,
+      "saved_at": "2026-11-26T10:27:56.867097+08:00"
+    },
+    "pre-refactor-browser.txt": {
+      "sha256": "99dc0fddc7a23696e68dba69409d00e6c9ed831095b4e1b336dddf1ac485087b",
+      "bytes": 9754,
+      "saved_at": "2026-11-26T10:24:41.061073+08:00"
+    },
+    "pre-refactor-regressions.txt": {
+      "sha256": "e57e8ef6644cbf8b5d7a2c2e0a4b4e797d8f64e1d267bf88d766f6bb11cdf5a2",
+      "bytes": 631,
+      "saved_at": "2026-11-26T10:24:14.160221+08:00"
+    }
+  }
+}

@@ -22,3 +22,10 @@ data/
 pytest-of-*/
 test-results/
 playwright-report/
+
+# Local quality tooling, scanner cache and generated coverage
+.quality-tools/
+.scannerwork/
+.coverage
+coverage.xml
+coverage-html/

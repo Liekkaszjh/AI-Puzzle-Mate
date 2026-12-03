@@ -1,0 +1,495 @@
+{
+  "total": 11,
+  "issues": [
+    {
+      "key": "fc7c5bc0-ada8-4d1e-b938-5a5d7c91a05c",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/App.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 102,
+      "hash": "5737bc70d4b6d5f6b99616fb4c477f9b",
+      "textRange": {
+        "startLine": 102,
+        "endLine": 102,
+        "startOffset": 10,
+        "endOffset": 51
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "zhengkf213@163.com",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-26T01:59:14+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "b8aaca29-191f-423a-bc5b-0956469236b2",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/App.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 107,
+      "hash": "0f60f4289a94d3a1659a8a4be10305ca",
+      "textRange": {
+        "startLine": 107,
+        "endLine": 107,
+        "startOffset": 12,
+        "endOffset": 37
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "zhengkf213@163.com",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-26T01:59:14+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "47fe9dfc-ddb8-476f-aa83-2516a960e61b",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/App.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 113,
+      "hash": "59de3ae7486fd6803c5875e2b940a9e9",
+      "textRange": {
+        "startLine": 113,
+        "endLine": 113,
+        "startOffset": 12,
+        "endOffset": 37
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "zhengkf213@163.com",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-26T01:59:14+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "cfb29e35-bd66-4cb6-a3d8-c2b256f1ddcc",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/components/AdminUsers.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 42,
+      "hash": "29c9c178f534d59bf86d0c0580024718",
+      "textRange": {
+        "startLine": 42,
+        "endLine": 42,
+        "startOffset": 6,
+        "endOffset": 31
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "zhengkf213@163.com",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-26T01:59:14+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "c86f44fe-b4bb-420c-9328-db528ffd9c48",
+      "rule": "python:S8786",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:scripts/create_admin.py",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 25,
+      "hash": "8ced55ea346148584dcac82854d081f0",
+      "textRange": {
+        "startLine": 25,
+        "endLine": 25,
+        "startOffset": 26,
+        "endOffset": 50
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "zhengkf213@163.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-11-26T01:59:14+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "eb29f624-9bd6-454c-bddc-cd3b62e5d5ae",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/App.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 134,
+      "hash": "4aae57190aa494f2bdc0ccf44e02da4d",
+      "textRange": {
+        "startLine": 134,
+        "endLine": 134,
+        "startOffset": 290,
+        "endOffset": 330
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "j",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-26T00:31:32+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "626a0e28-ee6b-46fc-99a8-f780d77963af",
+      "rule": "css:S4649",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/components/roundtable.css",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 8,
+      "hash": "0063e832af155c5ebc5f58c09f10a481",
+      "textRange": {
+        "startLine": 8,
+        "endLine": 8,
+        "startOffset": 97,
+        "endOffset": 104
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Missing generic font family",
+      "effort": "1min",
+      "debt": "1min",
+      "author": "j",
+      "tags": [],
+      "creationDate": "2026-11-26T00:31:32+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "COMPLETE",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "d7899351-01c5-4cac-ad04-8d6bd04b211d",
+      "rule": "css:S4649",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/components/roundtable.css",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 34,
+      "hash": "5943a1e416e859e3d78063cd5d2a5000",
+      "textRange": {
+        "startLine": 34,
+        "endLine": 34,
+        "startOffset": 148,
+        "endOffset": 155
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Missing generic font family",
+      "effort": "1min",
+      "debt": "1min",
+      "author": "j",
+      "tags": [],
+      "creationDate": "2026-11-26T00:31:32+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "COMPLETE",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "ec48879d-ee3e-4203-86c8-b776d40811fb",
+      "rule": "python:S2245",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module3_host/api/service.py",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 82,
+      "hash": "cc74968e6a174adbc36c314b4cfe52a1",
+      "textRange": {
+        "startLine": 82,
+        "endLine": 82,
+        "startOffset": 21,
+        "endOffset": 93
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "j",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-11-25T23:41:31+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "TRUSTWORTHY",
+      "cleanCodeAttributeCategory": "RESPONSIBLE",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "1089afc0-3821-4c09-82e3-dc289b987c84",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/App.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 125,
+      "hash": "3b1f9366aa2b58aa7bad3bb9fd2948a6",
+      "textRange": {
+        "startLine": 125,
+        "endLine": 125,
+        "startOffset": 10,
+        "endOffset": 51
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "j",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-25T23:41:31+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "32e8f392-f449-4459-8395-30bbdb2b9f71",
+      "rule": "javascript:S9011",
+      "severity": "MAJOR",
+      "component": "ai-puzzle-mate-faf49a9:code/module4_frontend/src/App.vue",
+      "project": "ai-puzzle-mate-faf49a9",
+      "line": 133,
+      "hash": "da11476774a94ea46cb08adb895aabfc",
+      "textRange": {
+        "startLine": 133,
+        "endLine": 133,
+        "startOffset": 206,
+        "endOffset": 262
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an explicit \"type\" attribute to this button.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "j",
+      "tags": [
+        "vue",
+        "react"
+      ],
+      "creationDate": "2026-11-25T23:41:31+0800",
+      "updateDate": "2026-11-26T10:21:43+0800",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    }
+  ]
+}

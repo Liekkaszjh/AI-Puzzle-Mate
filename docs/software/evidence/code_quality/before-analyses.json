@@ -1,0 +1,29 @@
+{
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 100,
+    "total": 1
+  },
+  "analyses": [
+    {
+      "key": "5d79db80-29d0-4dad-ad4e-589ba7404349",
+      "date": "2026-11-26T10:21:43+0800",
+      "events": [
+        {
+          "key": "80b3a7e3-f5ae-4308-8b10-a64a50122948",
+          "category": "SQ_UPGRADE",
+          "name": "26.11.0.134175"
+        },
+        {
+          "key": "14154fbd-dc2e-444a-bb33-e8cf837494aa",
+          "category": "VERSION",
+          "name": "before-faf49a9"
+        }
+      ],
+      "projectVersion": "before-faf49a9",
+      "manualNewCodePeriodBaseline": false,
+      "revision": "faf49a96e01c8d7d7001a9ed8d4f4e3f34e181ad",
+      "detectedCI": "undetected"
+    }
+  ]
+}

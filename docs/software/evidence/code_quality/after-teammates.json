@@ -1,0 +1,21 @@
+{
+  "games": 2,
+  "teammate_turns": 8,
+  "unique_propositions": 8,
+  "repeat_rate": 0.0,
+  "irrelevant_rate": 0.0,
+  "confirmed_coverage": 1.0,
+  "calls_per_turn": 0,
+  "calls_p95": 0,
+  "verdicts": {
+    "正确": 8
+  },
+  "mode": "demo",
+  "limits": {
+    "max_repeat_rate": 0.05,
+    "max_irrelevant_rate": 0.5,
+    "min_confirmed_coverage": 0.6,
+    "max_calls_per_turn": 3.0
+  },
+  "failures": []
+}

@@ -1,4 +1,4 @@
-import random
+import secrets
 from copy import deepcopy
 
 from contracts import Engine
@@ -79,7 +79,7 @@ class GameService:
         else:
             library = self.repository.puzzles(self.engine.demo)
             previous_id = current["puzzle"]["id"] if current else None
-            puzzle = random.choice([p for p in library if p["id"] != previous_id] or library)
+            puzzle = secrets.choice([p for p in library if p["id"] != previous_id] or library)
         game = initial_game()
         game.update(puzzle=puzzle, status="playing", source=source, play_mode=play_mode)
         game["teammates"] = deepcopy(TEAMMATES[:teammate_count]) if play_mode == "coop" else []

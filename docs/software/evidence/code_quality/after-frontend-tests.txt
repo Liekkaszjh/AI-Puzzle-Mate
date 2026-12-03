@@ -1,0 +1,14 @@
+
+> puzzle-mate-frontend@0.2.0 test
+> node --test src/api.test.js
+
+✔ state CSRF is included in mutations with same-origin cookies (0.6326ms)
+✔ API errors are exposed without replacing state (0.2617ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.3828

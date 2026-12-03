@@ -1,0 +1,23 @@
+{
+  "component": {
+    "key": "ai-puzzle-mate-faf49a9",
+    "name": "AI Puzzle Mate",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "lines_to_cover",
+        "value": "1505"
+      },
+      {
+        "metric": "uncovered_lines",
+        "value": "468",
+        "bestValue": false
+      },
+      {
+        "metric": "line_coverage",
+        "value": "68.9",
+        "bestValue": false
+      }
+    ]
+  }
+}

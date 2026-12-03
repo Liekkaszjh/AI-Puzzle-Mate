@@ -1,0 +1,55 @@
+
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_puzzle_config_cli.py ____________
+ImportError while importing test module 'D:\ecnu\AI_Puzzle_Mate\tests\unit\test_puzzle_config_cli.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+E:\anaconda\envs\py314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_puzzle_config_cli.py:10: in <module>
+    from puzzle_generator import PuzzleError
+E   ModuleNotFoundError: No module named 'puzzle_generator'
+___________ ERROR collecting tests/unit/test_puzzle_model_client.py ___________
+ImportError while importing test module 'D:\ecnu\AI_Puzzle_Mate\tests\unit\test_puzzle_model_client.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+E:\anaconda\envs\py314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_puzzle_model_client.py:8: in <module>
+    from puzzle_generator import ChatModelClient, PuzzleError
+E   ModuleNotFoundError: No module named 'puzzle_generator'
+_____________ ERROR collecting tests/unit/test_puzzle_service.py ______________
+ImportError while importing test module 'D:\ecnu\AI_Puzzle_Mate\tests\unit\test_puzzle_service.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+E:\anaconda\envs\py314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_puzzle_service.py:8: in <module>
+    from puzzle_generator import PuzzleChecker, PuzzleError, PuzzleService, check_structure
+E   ModuleNotFoundError: No module named 'puzzle_generator'
+______________ ERROR collecting tests/unit/test_puzzle_skill.py _______________
+ImportError while importing test module 'D:\ecnu\AI_Puzzle_Mate\tests\unit\test_puzzle_skill.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+E:\anaconda\envs\py314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\test_puzzle_skill.py:8: in <module>
+    from puzzle_generator import PuzzleError, PuzzleService
+E   ModuleNotFoundError: No module named 'puzzle_generator'
+============================== warnings summary ===============================
+.venv\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: 17 warnings
+  D:\ecnu\AI_Puzzle_Mate\.venv\Lib\site-packages\langsmith\_internal\_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(func):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/unit/test_puzzle_config_cli.py
+ERROR tests/unit/test_puzzle_model_client.py
+ERROR tests/unit/test_puzzle_service.py
+ERROR tests/unit/test_puzzle_skill.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!
+no tests collected, 4 errors in 0.17s

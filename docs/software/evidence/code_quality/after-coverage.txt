@@ -1,0 +1,30 @@
+Name                                      Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------------
+code\contracts.py                             4      0   100%
+code\engine.py                               17      0   100%
+code\llm.py                                 127     46    64%   34, 38-40, 52-61, 68, 72, 75, 78, 90-91, 93, 97, 99, 103-118, 123, 148, 154, 157-158, 160, 162
+code\module1_puzzles\__init__.py              3      0   100%
+code\module1_puzzles\agents\__init__.py       5      0   100%
+code\module1_puzzles\agents\author.py         9      0   100%
+code\module1_puzzles\agents\planner.py        9      0   100%
+code\module1_puzzles\agents\reviewer.py       9      0   100%
+code\module1_puzzles\agents\reviser.py       13      1    92%   14
+code\module1_puzzles\guardrails.py           52      4    92%   19, 24, 29, 33
+code\module1_puzzles\kg.py                   67      6    91%   29, 34, 38, 45, 69, 76
+code\module1_puzzles\prompts.py               6      0   100%
+code\module1_puzzles\puzzles.py              17      1    94%   45
+code\module1_puzzles\retrieval.py            29      0   100%
+code\module1_puzzles\workflow.py             73      4    95%   28, 97, 109-110
+code\module2_teammate\__init__.py            93      2    98%   115, 132
+code\module2_teammate\board.py               58      0   100%
+code\module3_host\__init__.py                 2      0   100%
+code\module3_host\api\__init__.py             0      0   100%
+code\module3_host\api\app.py                149      3    98%   90, 135, 188
+code\module3_host\api\service.py            111      2    98%   29, 77
+code\module3_host\host.py                    55      7    87%   45, 48, 53, 76, 87, 94, 100
+code\module3_host\storage\__init__.py         2      0   100%
+code\module3_host\storage\passwords.py       17      3    82%   19, 22-23
+code\module3_host\storage\repository.py     197      8    96%   126, 143, 145, 170, 184-185, 206, 251
+code\run.py                                  34     34     0%   3-41
+-----------------------------------------------------------------------
+TOTAL                                      1158    121    90%

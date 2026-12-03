@@ -1,0 +1,12 @@
+[run]
+relative_files = True
+source = code
+omit =
+    */node_modules/*
+    */__pycache__/*
+
+[report]
+show_missing = True
+
+[xml]
+output = coverage.xml

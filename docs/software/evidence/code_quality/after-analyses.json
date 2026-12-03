@@ -1,0 +1,53 @@
+{
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 100,
+    "total": 3
+  },
+  "analyses": [
+    {
+      "key": "4906994f-f3f7-419c-b7e4-d54a3f4bf8b3",
+      "date": "2026-11-26T10:34:07+0800",
+      "events": [
+        {
+          "key": "c5c87931-3e7c-4ba9-add7-df45a3af6dfa",
+          "category": "VERSION",
+          "name": "after-faf49a9"
+        }
+      ],
+      "projectVersion": "after-faf49a9",
+      "manualNewCodePeriodBaseline": false,
+      "revision": "faf49a96e01c8d7d7001a9ed8d4f4e3f34e181ad",
+      "detectedCI": "undetected"
+    },
+    {
+      "key": "06e3da1c-2d57-4400-9b10-9194c964687f",
+      "date": "2026-11-26T10:26:21+0800",
+      "events": [],
+      "projectVersion": "after-faf49a9",
+      "manualNewCodePeriodBaseline": false,
+      "revision": "faf49a96e01c8d7d7001a9ed8d4f4e3f34e181ad",
+      "detectedCI": "undetected"
+    },
+    {
+      "key": "5d79db80-29d0-4dad-ad4e-589ba7404349",
+      "date": "2026-11-26T10:21:43+0800",
+      "events": [
+        {
+          "key": "80b3a7e3-f5ae-4308-8b10-a64a50122948",
+          "category": "SQ_UPGRADE",
+          "name": "26.11.0.134175"
+        },
+        {
+          "key": "14154fbd-dc2e-444a-bb33-e8cf837494aa",
+          "category": "VERSION",
+          "name": "before-faf49a9"
+        }
+      ],
+      "projectVersion": "before-faf49a9",
+      "manualNewCodePeriodBaseline": false,
+      "revision": "faf49a96e01c8d7d7001a9ed8d4f4e3f34e181ad",
+      "detectedCI": "undetected"
+    }
+  ]
+}
