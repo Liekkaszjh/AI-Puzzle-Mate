@@ -91,7 +91,7 @@ def test_unassemblable_candidate_never_reaches_model_reviewer():
     assert len(model.calls) == 2
 
 
-def test_default_api_wires_rag_persists_graph_and_hides_secrets(tmp_path, monkeypatch):
+def test_default_api_wires_rag_persists_graph_and_hides_secrets(tmp_path, monkeypatch, register_account):
     from fastapi.testclient import TestClient
     from module3_host.api.app import create_app
     from module3_host.storage import Repository
@@ -102,7 +102,7 @@ def test_default_api_wires_rag_persists_graph_and_hides_secrets(tmp_path, monkey
     database = tmp_path / "rag.sqlite3"
     with TestClient(create_app(database)) as client:
         client.headers["X-CSRF-Token"] = client.get("/api/state").json()["csrf"]
-        registered = client.post("/api/users/register", json={
+        registered = register_account(client, {
             "email": "workflow@example.com", "password": "workflow-password", "display_name": "流程玩家"
         }).json()
         client.headers["X-CSRF-Token"] = registered["csrf"]

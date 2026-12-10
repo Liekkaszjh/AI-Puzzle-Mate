@@ -87,6 +87,42 @@
         }
       }
     },
+    "/api/users/registration-code": {
+      "post": {
+        "summary": "Registration Code",
+        "operationId": "registration_code_api_users_registration_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users/register": {
       "post": {
         "summary": "Register",
@@ -726,6 +762,11 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Password"
+          },
+          "verification_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{32}$",
+            "title": "Verification Code"
           }
         },
         "additionalProperties": false,
@@ -733,9 +774,27 @@
         "required": [
           "display_name",
           "email",
-          "password"
+          "password",
+          "verification_code"
         ],
         "title": "Register"
+      },
+      "RegistrationCode": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "RegistrationCode"
       },
       "ValidationError": {
         "properties": {

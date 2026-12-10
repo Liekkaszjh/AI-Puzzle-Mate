@@ -4,6 +4,6 @@
 
 依赖引擎 `Engine` 协议与存储 `Repository`，不在路由内编写提示词或 SQL。前端不导入 Python 实现。新增接口同步更新 OpenAPI 快照和契约文档。
 
-从项目根目录启动：`python code/run.py --demo`，交互接口文档：<http://127.0.0.1:8000/docs>。
+在项目根目录运行 `python code/run.py --demo`。本地调试时可设置 `API_DOCS=true`，然后访问交互接口文档 <http://127.0.0.1:8000/docs>。
 
 完整接口与协作约定见 [架构文档](../../../docs/software/architecture.md)。

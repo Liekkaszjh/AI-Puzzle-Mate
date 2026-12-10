@@ -18,11 +18,11 @@ def engine(monkeypatch):
 
 
 @pytest.fixture
-def client(tmp_path, engine):
+def client(tmp_path, engine, register_account):
     with TestClient(create_app(tmp_path / "game.sqlite3", engine)) as client:
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
-        registered = client.post("/api/users/register", json={
+        registered = register_account(client, {
             "email": "game@example.com", "password": "game-password", "display_name": "游戏玩家"
         }).json()
         client.headers["X-CSRF-Token"] = registered["csrf"]
@@ -52,12 +52,12 @@ def test_game_hides_secrets_enforces_turns_and_scores(client):
     assert client.post("/api/question", json={"text": "还能问吗？"}).status_code == 409
 
 
-def test_persistence_including_user_and_csrf_survives_new_app(tmp_path, engine):
+def test_persistence_including_user_and_csrf_survives_new_app(tmp_path, engine, register_account):
     path = tmp_path / "restart.sqlite3"
     with TestClient(create_app(path, engine)) as first:
         state = first.get("/api/state").json()
         first.headers["X-CSRF-Token"] = state["csrf"]
-        registered = first.post("/api/users/register", json={
+        registered = register_account(first, {
             "email": "restart@example.com", "password": "restart-password", "display_name": "玩家甲"
         }).json()
         first.headers["X-CSRF-Token"] = registered["csrf"]

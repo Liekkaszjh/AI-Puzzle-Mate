@@ -9,14 +9,14 @@ from module3_host.api.app import create_app
 
 
 @pytest.fixture
-def game(tmp_path, monkeypatch):
+def game(tmp_path, monkeypatch, register_account):
     monkeypatch.setenv("DEMO_MODE", "true")
     engine = AgentEngine(ModelClient())
     path = tmp_path / "multi.sqlite3"
     with TestClient(create_app(path, engine)) as client:
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
-        registered = client.post("/api/users/register", json={
+        registered = register_account(client, {
             "email": "multi@example.com", "password": "multi-password", "display_name": "联调玩家"
         }).json()
         client.headers["X-CSRF-Token"] = registered["csrf"]

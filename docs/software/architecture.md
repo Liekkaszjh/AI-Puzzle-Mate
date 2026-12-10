@@ -41,7 +41,7 @@ Repository 管理会话、公开记忆、题库和游戏快照。创建新局与
 
 ## HTTP 接口
 
-先 `GET /api/state` 获取 HttpOnly Cookie 与 `csrf`；所有写操作带相同 Cookie、`Content-Type: application/json`、`X-CSRF-Token`。会话有效期固定为创建后24小时；超时分配未登录会话。注册、登录和退出会轮换会话 Cookie 与 CSRF，客户端应使用响应中的新 `csrf`。游戏写接口要求已登录玩家；管理接口要求管理员。生产 HTTPS 设置 `COOKIE_SECURE=true`。
+先 `GET /api/state` 获取 HttpOnly Cookie 与 `csrf`。所有写操作带相同 Cookie、`Content-Type: application/json`、`X-CSRF-Token`。会话有效期为 24 小时，过期后重新获取状态可建立新会话。注册、登录和退出后，客户端应使用新 Cookie 与 `csrf`。游戏写接口要求已登录玩家，管理接口要求管理员。Cookie 默认启用 `Secure`，本地 HTTP 调试时可显式设为 `COOKIE_SECURE=false`。
 
 | 方法 | 路径 | 请求 | 返回 |
 | --- | --- | --- | --- |
@@ -49,7 +49,8 @@ Repository 管理会话、公开记忆、题库和游戏快照。创建新局与
 | GET | `/api/state` | 无 | 公开游戏状态、csrf |
 | GET | `/api/users/me` | 无 | 用户 id、display_name |
 | PATCH | `/api/users/me` | `{display_name:"玩家甲"}` | 用户资料 |
-| POST | `/api/users/register` | `{email,password,display_name}` | 注册并登录，返回 `{user,csrf}` |
+| POST | `/api/users/registration-code` | `{email}` | 发送验证码，返回 202 |
+| POST | `/api/users/register` | `{email,password,display_name,verification_code}` | 核对邮箱、会话和验证码后创建账号并登录，返回 `{user,csrf}` |
 | POST | `/api/users/login` | `{email,password}` | 登录，返回 `{user,csrf}` |
 | POST | `/api/users/logout` | `{}` | 退出并转为未登录会话，返回 `{user,csrf}` |
 | POST | `/api/users/password` | `{current_password,new_password}` | 修改密码并使其他会话过期 |
@@ -61,13 +62,13 @@ Repository 管理会话、公开记忆、题库和游戏快照。创建新局与
 | POST | `/api/final` | `{text:"完整还原"}` | 最终状态、报告、真相 |
 | POST | `/api/reveal` | `{}` | revealed 状态和真相 |
 
-输入必须为对象，不接受未知字段、非字符串、空白文本。问题最多300字、答案1500字、主题100字、昵称30字。参数错误422，业务条件不符400，CSRF失败403，回合/并发冲突409，模型错误502；错误统一 `{error:"可展示的说明"}`。FastAPI 内部未处理异常仍为通用500。服务日志不主动打印问题、答案或密钥。
+输入必须为对象，不接受未知字段、非字符串、空白文本。问题最多 300 字、答案 1500 字、主题 100 字、昵称 30 字。请求体上限 32 KiB。请求过大返回 413，格式错误返回 422，限流返回 429，并通过 `Retry-After` 指示可重试时间。业务、CSRF、并发冲突及模型错误使用 `{error:"可展示的说明"}` 返回。服务日志不主动打印问题、答案或密钥。
 
 状态包含 `game_id/mode/status/history/turns/max_turns/puzzle/play_mode/next_actor/pending_question/notice/report/source/csrf/board/hint`。`board` 是公开黑板视图 `{asked,confirmed,excluded,covered,stalled,latest_confirmed}`，`confirmed` 为计数而非完整覆盖率；`hint` 仅进行中有值。进行中 puzzle 仅有 `title/surface/fact_count`，结束后才有 `solution.bottom/key_points`。`status` 为 idle/playing/won/scored/revealed；报告含百分制 score、matched_count、total_facts、answer、facts。完整事实1分、部分0.5、遗漏/矛盾0分，Python 等权换算，不接受模型直接返回总分。
 
 多队友状态额外包含 `teammates`（公开阵容）和 `next_teammate`（下一位队友，玩家回合为 null）。历史记录及公开记忆为 AI 发言附加 `teammate_id/teammate_name/target/rationale`。默认两位队友，支持1至3位，顺序为玩家 → 全部队友各一次 → 玩家。每个队友有独立姓名与推理侧重及负责维度，共享公开证据与黑板，不接收汤底；并非独立私有记忆系统。当前队友索引与待判问题保存在 games.state，失败重试或重启不重复已完成的队友。老存档缺少阵容或黑板时按一名队友、空黑板恢复，无需数据库结构迁移。圆桌 Vue 组件按阵容动态安排座位，保留本地 SVG 人物、纸质汤面、气泡与回合高亮，顶栏显示已确认命题数，回合条显示收敛提示。
 
-运行时 `/docs` 和 `/openapi.json` 为可执行协议；`docs/software/openapi.json` 是供前端离线对接的快照。修改请求模型后从根目录重新生成：
+设置 `API_DOCS=true` 可开启运行时文档和 OpenAPI 接口。`docs/software/openapi.json` 是供前端离线对接的快照。修改请求模型后从根目录重新生成：
 
 ```powershell
 python scripts/export_openapi.py
@@ -105,7 +106,9 @@ npm run build
 
 ## 当前范围
 
-用户管理分为玩家端和管理端。未登录会话仅能获取 CSRF 并注册或登录；游戏写接口要求玩家角色。管理员通过 `scripts/create_admin.py` 交互式创建，不能公开注册，也不能使用玩家游戏接口。管理端可查看/搜索注册玩家、游戏数、注册与最近登录时间，修改昵称及启用/禁用账号。禁用使现有会话失效，重新启用不自动登录。密码以 PBKDF2-SHA256 加随机盐存储；玩家账号可在另一浏览器登录并接续最近一局。邮箱验证、密码找回和多人实时房间尚未实现。SQLite 保存单局队友的公开问答记忆，不实现跨局认知画像。LangGraph 出题在单次请求内运行，不恢复中断的审核图。生成调用同步占用一个后端工作线程；长任务队列、限流和多人房间适合后续独立模块开发。
+用户管理分为玩家端和管理端。验证码绑定请求它的未登录会话和邮箱，10 分钟有效，成功注册后失效。管理员通过 `scripts/create_admin.py` 交互式创建，管理端可查看和搜索注册玩家、游戏数、注册与最近登录时间，修改昵称及启用或禁用账号。禁用使现有会话失效。密码以 PBKDF2-SHA256 加随机盐存储。密码找回和多人实时房间尚未实现。
+
+登录限流同时按账号和客户端 IP 生效。每个账号每 60 秒最多 10 次真实模型调用，允许同一账号同时进行 1 次、整个后端同时进行 4 次。SQLite 共享限流和并发状态。LangGraph 出题在单次请求内运行，生成调用同步占用后端工作线程。启动时和运行期间定期回收过期验证码、无对局的过期会话及无会话访客，`GAME_RETENTION_DAYS` 可额外清理旧对局。
 
 ## 技术资料
 

@@ -29,8 +29,8 @@ class ElevatorGame:
         return {"verdict": "无关", "feedback": ""}
 
 
-def start(client):
-    registered = client.post("/api/users/register", json={
+def start(client, register_account):
+    registered = register_account(client, {
         "email": "teammate@example.com", "password": "teammate-password", "display_name": "协作玩家"
     })
     assert registered.status_code == 200
@@ -72,13 +72,13 @@ def test_demo_clues_never_borrow_another_puzzle_answer():
     assert turn["question"] not in {clue["question"] for clue in DEMO_CLUES["recording"]}
 
 
-def test_duplicate_question_retries_once_then_yields_to_player(tmp_path):
+def test_duplicate_question_retries_once_then_yields_to_player(tmp_path, register_account):
     engine = AgentEngine(ElevatorGame({"question": "这与他的身高有关吗？", "target": "身高",
                                        "rationale": "先确认身高"}))
     with TestClient(create_app(tmp_path / "duplicate.sqlite3", engine)) as client:
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
-        start(client)
+        start(client, register_account)
         client.post("/api/question", json={"text": "这和身高有关吗？"})
         assert client.post("/api/teammate", json={}).status_code == 200
         state = client.get("/api/state").json()
@@ -88,25 +88,25 @@ def test_duplicate_question_retries_once_then_yields_to_player(tmp_path):
         assert [turn["actor"] for turn in state["history"]] == ["player"]
 
 
-def test_invalid_teammate_payload_is_not_written_to_history(tmp_path):
+def test_invalid_teammate_payload_is_not_written_to_history(tmp_path, register_account):
     engine = AgentEngine(ElevatorGame({"question": "只给了问题"}))
     with TestClient(create_app(tmp_path / "invalid.sqlite3", engine)) as client:
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
-        start(client)
+        start(client, register_account)
         client.post("/api/question", json={"text": "这和身高有关吗？"})
         assert client.post("/api/teammate", json={}).status_code == 502
         assert [turn["actor"] for turn in client.get("/api/state").json()["history"]] == ["player"]
 
 
-def test_legacy_string_result_is_still_accepted(tmp_path):
+def test_legacy_string_result_is_still_accepted(tmp_path, register_account):
     engine = AgentEngine(ElevatorGame({"question": "这与时间有关吗？", "target": "时间",
                                        "rationale": "先确认时间"}))
     engine.teammate = lambda surface, memory, teammate=None, board=None: "这与时间有关吗？"
     with TestClient(create_app(tmp_path / "legacy.sqlite3", engine)) as client:
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
-        start(client)
+        start(client, register_account)
         client.post("/api/question", json={"text": "这和身高有关吗？"})
         turn = client.post("/api/teammate", json={}).json()["history"][-1]
         assert turn["question"] == "这与时间有关吗？"

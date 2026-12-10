@@ -9,7 +9,7 @@ from module3_host.api.service import initial_game
 from module3_host.storage import Repository
 
 
-def test_register_login_logout_profile_and_password(tmp_path, monkeypatch):
+def test_register_login_logout_profile_and_password(tmp_path, monkeypatch, register_account):
     monkeypatch.setenv("DEMO_MODE", "true")
     with TestClient(create_app(tmp_path / "users.sqlite3", AgentEngine(ModelClient()))) as client:
         csrf = client.get("/api/state").json()["csrf"]
@@ -18,7 +18,7 @@ def test_register_login_logout_profile_and_password(tmp_path, monkeypatch):
         assert client.post("/api/new", json={"play_mode": "solo"}).status_code == 401
         assert client.patch("/api/users/me", json={"display_name": "未登录玩家"}).status_code == 401
 
-        registered = client.post("/api/users/register", json={
+        registered = register_account(client, {
             "email": "PLAYER@Example.COM", "password": "first-password", "display_name": "玩家甲"
         })
         assert registered.status_code == 200, registered.text
@@ -30,14 +30,15 @@ def test_register_login_logout_profile_and_password(tmp_path, monkeypatch):
             assert stale.get("/api/users/me").json()["email"] is None
         with TestClient(client.app) as duplicate:
             duplicate.headers["X-CSRF-Token"] = duplicate.get("/api/state").json()["csrf"]
-            assert duplicate.post("/api/users/register", json={
+            assert register_account(duplicate, {
                 "email": "player@example.com", "password": "another-password", "display_name": "其他玩家"
             }).status_code == 409
         client.headers["X-CSRF-Token"] = registered.json()["csrf"]
         game_id = client.post("/api/new", json={"play_mode": "solo"}).json()["game_id"]
         assert client.patch("/api/users/me", json={"display_name": "玩家乙"}).json()["display_name"] == "玩家乙"
         assert client.post("/api/users/register", json={
-            "email": "other@example.com", "password": "other-password", "display_name": "玩家丙"
+            "email": "other@example.com", "password": "other-password", "display_name": "玩家丙",
+            "verification_code": "a" * 32,
         }).status_code == 409
 
         assert client.post("/api/users/password", json={
@@ -68,7 +69,8 @@ def test_account_validation_and_csrf(tmp_path, monkeypatch):
     monkeypatch.setenv("DEMO_MODE", "true")
     with TestClient(create_app(tmp_path / "users.sqlite3", AgentEngine(ModelClient()))) as client:
         csrf = client.get("/api/state").json()["csrf"]
-        data = {"email": "test@example.com", "password": "long-enough", "display_name": "玩家"}
+        data = {"email": "test@example.com", "password": "long-enough", "display_name": "玩家",
+                "verification_code": "a" * 32}
         assert client.post("/api/users/register", json=data).status_code == 403
         client.headers["X-CSRF-Token"] = csrf
         assert client.post("/api/users/register", json={**data, "password": "short"}).status_code == 422
@@ -100,10 +102,10 @@ def test_existing_anonymous_database_is_migrated(tmp_path):
     assert repo.user("old-user") == {"id": "old-user", "display_name": "旧玩家", "email": None,
                                      "role": "player", "is_active": 1}
     assert repo.session()[0]["user_id"] != "old-user"
-    assert [row[0] for row in sqlite3.connect(path).execute("SELECT version FROM schema_version")] == [3]
+    assert [row[0] for row in sqlite3.connect(path).execute("SELECT version FROM schema_version")] == [4]
 
 
-def test_admin_can_manage_players_but_cannot_play(tmp_path, monkeypatch):
+def test_admin_can_manage_players_but_cannot_play(tmp_path, monkeypatch, register_account):
     monkeypatch.setenv("DEMO_MODE", "true")
     path = tmp_path / "admin.sqlite3"
     repo = Repository(path)
@@ -111,7 +113,7 @@ def test_admin_can_manage_players_but_cannot_play(tmp_path, monkeypatch):
     app = create_app(path, AgentEngine(ModelClient()))
     with TestClient(app) as player, TestClient(app) as admin:
         player.headers["X-CSRF-Token"] = player.get("/api/state").json()["csrf"]
-        registered = player.post("/api/users/register", json={
+        registered = register_account(player, {
             "email": "player@example.com", "password": "player-password", "display_name": "玩家甲"
         }).json()
         player.headers["X-CSRF-Token"] = registered["csrf"]

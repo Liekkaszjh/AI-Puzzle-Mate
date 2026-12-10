@@ -1,5 +1,10 @@
 import { defineConfig } from '@playwright/test'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+process.env.E2E_TEMP ||= mkdtempSync(join(tmpdir(), 'puzzle-mate-e2e-'))
 
 export default defineConfig({
   testDir: './e2e',
@@ -15,9 +20,9 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `"${fileURLToPath(new URL(process.platform === 'win32' ? '../../.venv/Scripts/python.exe' : '../../.venv/bin/python', import.meta.url))}" "${fileURLToPath(new URL('../run.py', import.meta.url))}" --demo --port 8001`,
+      command: `"${fileURLToPath(new URL(process.platform === 'win32' ? '../../.venv/Scripts/python.exe' : '../../.venv/bin/python', import.meta.url))}" "${fileURLToPath(new URL('../../tests/integration/e2e_backend.py', import.meta.url))}"`,
       url: 'http://127.0.0.1:8001/api/health',
-      env: { DATABASE_PATH: fileURLToPath(new URL('../../data/e2e.sqlite3', import.meta.url)), COOKIE_SECURE: 'false' },
+      env: { COOKIE_SECURE: 'false', GAME_RETENTION_DAYS: '0' },
       reuseExistingServer: false,
     },
     {

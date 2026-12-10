@@ -32,7 +32,7 @@ def main():
         app = create_app()
     except (ModelError, ValueError, OSError) as exc:
         parser.exit(1, "启动失败：%s\n" % exc)
-    print("\n后端 API：http://%s:%d/docs" % (args.host, args.port))
+    print("\n后端 API：http://%s:%d" % (args.host, args.port))
     print("运行模式：" + ("演示模式（内置题库 + 简单规则判题）" if client.demo else "大模型模式（" + client.model + "）"))
     uvicorn.run(app, host=args.host, port=args.port)
 

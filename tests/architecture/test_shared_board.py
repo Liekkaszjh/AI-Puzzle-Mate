@@ -82,13 +82,13 @@ def test_hint_reports_convergence_and_stall():
 
 
 @pytest.fixture
-def demo_client(tmp_path, monkeypatch):
+def demo_client(tmp_path, monkeypatch, register_account):
     monkeypatch.setenv("DEMO_MODE", "true")
     engine = AgentEngine(ModelClient())
     with TestClient(create_app(tmp_path / "board.sqlite3", engine)) as client:
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
-        registered = client.post("/api/users/register", json={
+        registered = register_account(client, {
             "email": "board@example.com", "password": "board-password", "display_name": "协作玩家"
         })
         assert registered.status_code == 200

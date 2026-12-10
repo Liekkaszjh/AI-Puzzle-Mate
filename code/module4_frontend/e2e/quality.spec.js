@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test'
+import { submitRegistration } from './registration.js'
 
 async function register(page) {
   await page.getByRole('button', { name: '注册', exact: true }).click()
   await page.getByLabel('邮箱').fill(`quality-${Date.now()}@example.com`)
   await page.getByLabel('注册昵称').fill('质量回归玩家')
   await page.getByLabel('密码', { exact: true }).fill('quality-test-password')
-  await page.getByRole('button', { name: '创建账号' }).click()
+  await submitRegistration(page)
   await expect(page.getByRole('button', { name: '开始新的一局' })).toBeEnabled()
 }
 

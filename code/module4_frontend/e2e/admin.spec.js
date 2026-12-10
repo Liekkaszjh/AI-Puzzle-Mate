@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test'
+import { submitRegistration } from './registration.js'
 import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const python = fileURLToPath(new URL(process.platform === 'win32' ? '../../../.venv/Scripts/python.exe' : '../../../.venv/bin/python', import.meta.url))
-const database = fileURLToPath(new URL('../../../data/e2e.sqlite3', import.meta.url))
+const database = join(process.env.E2E_TEMP, 'e2e.sqlite3')
 
 test('administrator can find, edit and disable registered players', async ({ page }) => {
   const suffix = Date.now()
@@ -15,7 +17,7 @@ test('administrator can find, edit and disable registered players', async ({ pag
   await page.getByLabel('邮箱').fill(playerEmail)
   await page.getByLabel('注册昵称').fill('待管理玩家')
   await page.getByLabel('密码', { exact: true }).fill('player-password')
-  await page.getByRole('button', { name: '创建账号' }).click()
+  await submitRegistration(page)
   await expect(page.getByRole('button', { name: '开始新的一局' })).toBeVisible()
   await page.getByRole('button', { name: '退出登录' }).click()
 

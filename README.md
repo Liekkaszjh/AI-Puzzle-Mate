@@ -15,7 +15,7 @@ AI 海龟汤推理游戏。保留圆桌围坐展示，支持单人或多名 AI �
 
 共用的模型客户端、接口协议和引擎装配分别放在 `code/llm.py`、`code/contracts.py`、`code/engine.py`。旧实现已归档至 `legacy/`。
 
-新系统使用本地 FastAPI 与 SQLite。玩家必须注册或登录后才能开始游戏；登录后可恢复账号最近一局。管理员使用独立界面查看、搜索、修改和启用/禁用注册用户。暂不支持邮箱验证、找回密码或多人实时房间。旧的 Supabase/原生 JS 技术栈说明已被本架构取代。
+新系统使用本地 FastAPI 与 SQLite。新玩家通过邮箱验证码注册，登录后可恢复账号最近一局。管理员使用独立界面查看、搜索、修改和启用/禁用注册用户。暂不支持找回密码或多人实时房间。旧的 Supabase/原生 JS 技术栈说明已被本架构取代。
 
 ## 启动
 
@@ -25,6 +25,7 @@ AI 海龟汤推理游戏。保留圆桌围坐展示，支持单人或多名 AI �
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 Copy-Item .env.example .env
+$env:COOKIE_SECURE = 'false' # 仅用于本地 HTTP 开发
 .\.venv\Scripts\python.exe code/run.py --demo
 ```
 
@@ -38,9 +39,13 @@ npm ci
 npm run dev
 ```
 
-浏览器打开 <http://127.0.0.1:5173>；后端接口文档 <http://127.0.0.1:8000/docs>。
+浏览器打开 <http://127.0.0.1:5173>。如需本地交互接口文档，设置 `API_DOCS=true` 后重启后端，即可访问 <http://127.0.0.1:8000/docs>。
 
-离线演示无需密钥。接入真实模型：在根目录 `.env` 填写 `DEEPSEEK_API_KEY`，设置 `DEMO_MODE=false`，不带 `--demo` 重启后端。模型可通过 `DEEPSEEK_MODEL` 调整；密钥只保留在后端。生成审核默认最多七次模型请求，失败不自动网络重试。真实 API 需要自行配置额度。
+新玩家注册需要配置隐式 TLS SMTP。在 `.env` 设置 `SMTP_HOST` 和 `SMTP_FROM`，按邮件服务要求设置 `SMTP_PORT`、`SMTP_USERNAME` 和 `SMTP_PASSWORD`。默认端口为 465，既有账号可直接登录。
+
+离线演示无需模型密钥。接入真实模型时，在 `.env` 填写 `DEEPSEEK_API_KEY` 并设置 `DEMO_MODE=false`，随后正常启动后端。出题审核默认最多七次模型请求。每个账号 60 秒内最多 10 次真实模型调用，同一账号同时最多 1 次，整个后端同时最多 4 次。
+
+生产环境通过 HTTPS 提供服务，保留 `COOKIE_SECURE=true` 和 `API_DOCS=false`。使用反向代理时，将 `FORWARDED_ALLOW_IPS` 设为实际可信的代理地址，以便按客户端 IP 限流。过期的无对局会话和无会话访客自动回收。需要按创建时间清理旧对局时，设置 `GAME_RETENTION_DAYS` 为正整数。活跃会话的当前局会保留，默认值 `0` 保留对局历史。
 
 ## 协作与验证
 

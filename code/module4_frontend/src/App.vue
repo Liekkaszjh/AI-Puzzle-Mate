@@ -9,6 +9,7 @@ import AdminUsers from './components/AdminUsers.vue'
 const state = ref(null), user = ref(null), busy = ref(false), error = ref(''), notice = ref('')
 const source = ref('existing'), playMode = ref('coop'), theme = ref(''), text = ref(''), answer = ref(''), name = ref('')
 const authMode = ref('login'), email = ref(''), password = ref(''), currentPassword = ref(''), newPassword = ref('')
+const verificationCode = ref('')
 const teammateCount = ref(2), speaker = ref('')
 const playing = computed(() => state.value?.status === 'playing')
 const playerTurn = computed(() => playing.value && state.value.next_actor === 'player')
@@ -40,15 +41,27 @@ async function ask() {
     if (state.value.next_actor === 'teammate') await teammate()
   })
 }
+function sendRegistrationCode() {
+  return run(async () => {
+    const result = await api('users/registration-code', { email: email.value })
+    verificationCode.value = ''
+    notice.value = result.message
+  })
+}
+
 async function submitAuth() {
   await run(async () => {
     const payload = { email: email.value, password: password.value }
-    if (authMode.value === 'register') payload.display_name = name.value
+    if (authMode.value === 'register') {
+      payload.display_name = name.value
+      payload.verification_code = verificationCode.value
+    }
     const result = await api(`users/${authMode.value}`, payload)
     user.value = result.user
     name.value = result.user.display_name
     state.value = await api('state')
     password.value = ''
+    verificationCode.value = ''
   })
 }
 async function signOut() {
@@ -59,6 +72,7 @@ async function signOut() {
     authMode.value = 'login'
     email.value = ''
     password.value = ''
+    verificationCode.value = ''
     currentPassword.value = ''
     newPassword.value = ''
     state.value = await api('state')
@@ -96,9 +110,13 @@ onMounted(() => run(async () => {
             <button type="button" :aria-pressed="authMode === 'login'" :disabled="busy" @click="authMode = 'login'">登录</button>
             <button type="button" :aria-pressed="authMode === 'register'" :disabled="busy" @click="authMode = 'register'">注册</button>
           </div>
-          <label>邮箱<input v-model.trim="email" type="email" autocomplete="email" maxlength="254" required :disabled="busy"></label>
+          <label>邮箱<input v-model.trim="email" type="email" autocomplete="email" maxlength="254" required :disabled="busy" @input="verificationCode = ''"></label>
           <label v-if="authMode === 'register'">注册昵称<input v-model.trim="name" maxlength="30" required :disabled="busy"></label>
           <label>密码<input v-model="password" type="password" :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'" :minlength="authMode === 'register' ? 8 : undefined" maxlength="128" required :disabled="busy"></label>
+          <template v-if="authMode === 'register'">
+            <button type="button" :disabled="busy || !email" @click="sendRegistrationCode">发送验证码</button>
+            <label>验证码<input v-model.trim="verificationCode" autocomplete="one-time-code" pattern="[A-Za-z0-9_\\-]{32}" maxlength="32" required :disabled="busy"></label>
+          </template>
           <button type="submit" class="primary" :disabled="busy">{{ authMode === 'register' ? '创建账号' : '邮箱登录' }}</button>
         </form>
         <template v-else>

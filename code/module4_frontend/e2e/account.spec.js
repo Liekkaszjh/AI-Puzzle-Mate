@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { submitRegistration } from './registration.js'
 
 test('register, restore game after login, edit profile and change password', async ({ page }) => {
   const email = `player-${Date.now()}@example.com`
@@ -8,7 +9,7 @@ test('register, restore game after login, edit profile and change password', asy
   await page.getByLabel('邮箱').fill(email)
   await page.getByLabel('注册昵称').fill('注册玩家')
   await page.getByLabel('密码', { exact: true }).fill('first-password')
-  await page.getByRole('button', { name: '创建账号' }).click()
+  await submitRegistration(page)
   await expect(page.getByText(`已登录：${email}`)).toBeVisible()
   await page.getByRole('button', { name: '开始新的一局' }).click()
   await expect(page.locator('.story h2')).toBeVisible()
