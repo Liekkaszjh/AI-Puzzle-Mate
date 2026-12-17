@@ -89,7 +89,7 @@ def demo_client(tmp_path, monkeypatch, register_account):
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
         registered = register_account(client, {
-            "email": "board@example.com", "password": "board-password", "display_name": "协作玩家"
+            "username": "board", "password": "board-password", "display_name": "协作玩家"
         })
         assert registered.status_code == 200
         client.headers["X-CSRF-Token"] = registered.json()["csrf"]

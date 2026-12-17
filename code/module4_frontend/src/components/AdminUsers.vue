@@ -38,7 +38,7 @@ onMounted(load)
   <section class="panel admin-users">
     <h2>注册用户管理</h2>
     <form class="admin-search" @submit.prevent="search">
-      <label>搜索邮箱或昵称<input v-model="query" maxlength="100" :disabled="busy"></label>
+      <label>搜索账号或昵称<input v-model="query" maxlength="100" :disabled="busy"></label>
       <button type="submit" :disabled="busy">搜索</button>
     </form>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
@@ -46,11 +46,11 @@ onMounted(load)
     <p class="muted">共 {{ total }} 位注册用户</p>
     <div class="admin-table-wrap">
       <table class="admin-table">
-        <thead><tr><th>邮箱</th><th>昵称</th><th>注册时间</th><th>最近登录</th><th>游戏数</th><th>状态</th><th>操作</th></tr></thead>
+        <thead><tr><th>账号</th><th>昵称</th><th>注册时间</th><th>最近登录</th><th>游戏数</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
           <tr v-for="account in users" :key="account.id">
-            <td>{{ account.email }}</td>
-            <td><input v-model.trim="account.display_name" :aria-label="`${account.email} 的昵称`" maxlength="30" :disabled="busy"></td>
+            <td>{{ account.username }}</td>
+            <td><input v-model.trim="account.display_name" :aria-label="`${account.username} 的昵称`" maxlength="30" :disabled="busy"></td>
             <td>{{ date(account.created_at) }}</td><td>{{ date(account.last_login_at) }}</td>
             <td>{{ account.game_count }}</td><td>{{ account.is_active ? '启用' : '禁用' }}</td>
             <td class="admin-actions">

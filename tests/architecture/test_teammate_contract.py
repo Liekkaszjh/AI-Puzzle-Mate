@@ -31,7 +31,7 @@ class ElevatorGame:
 
 def start(client, register_account):
     registered = register_account(client, {
-        "email": "teammate@example.com", "password": "teammate-password", "display_name": "协作玩家"
+        "username": "teammate", "password": "teammate-password", "display_name": "协作玩家"
     })
     assert registered.status_code == 200
     client.headers["X-CSRF-Token"] = registered.json()["csrf"]

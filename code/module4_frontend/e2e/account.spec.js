@@ -1,16 +1,15 @@
 import { test, expect } from '@playwright/test'
-import { submitRegistration } from './registration.js'
 
 test('register, restore game after login, edit profile and change password', async ({ page }) => {
-  const email = `player-${Date.now()}@example.com`
+  const username = `player-${Date.now()}`
   await page.goto('/')
   await expect(page.getByRole('button', { name: '开始新的一局' })).toHaveCount(0)
   await page.getByRole('button', { name: '注册', exact: true }).click()
-  await page.getByLabel('邮箱').fill(email)
+  await page.getByLabel('账号').fill(username)
   await page.getByLabel('注册昵称').fill('注册玩家')
   await page.getByLabel('密码', { exact: true }).fill('first-password')
-  await submitRegistration(page)
-  await expect(page.getByText(`已登录：${email}`)).toBeVisible()
+  await page.getByRole('button', { name: '创建账号' }).click()
+  await expect(page.getByText(`已登录：${username}`)).toBeVisible()
   await page.getByRole('button', { name: '开始新的一局' }).click()
   await expect(page.locator('.story h2')).toBeVisible()
 
@@ -24,10 +23,10 @@ test('register, restore game after login, edit profile and change password', asy
   await page.getByRole('button', { name: '退出登录' }).click()
   await expect(page.getByText('请先注册或登录，登录后才能开始游戏。')).toBeVisible()
   await expect(page.getByRole('button', { name: '开始新的一局' })).toHaveCount(0)
-  await page.getByLabel('邮箱').fill(email)
+  await page.getByLabel('账号').fill(username)
   await page.getByLabel('密码', { exact: true }).fill('second-password')
-  await page.getByRole('button', { name: '邮箱登录' }).click()
-  await expect(page.getByText(`已登录：${email}`)).toBeVisible()
+  await page.locator('button[type=submit]').filter({ hasText: /^登录$/ }).click()
+  await expect(page.getByText(`已登录：${username}`)).toBeVisible()
   await expect(page.getByLabel('玩家昵称')).toHaveValue('新昵称')
   await expect(page.locator('.story h2')).toBeVisible()
 })

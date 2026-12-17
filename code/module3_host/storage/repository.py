@@ -1,5 +1,4 @@
 """SQLite owns persistence; no imports from API or model modules."""
-import hashlib
 import json
 import secrets
 import sqlite3
@@ -47,9 +46,6 @@ CREATE INDEX IF NOT EXISTS rate_events_bucket ON rate_events(bucket, expires_at)
 CREATE INDEX IF NOT EXISTS rate_events_expiry ON rate_events(expires_at);
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
-CREATE TABLE IF NOT EXISTS registration_codes(
- session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
- email TEXT NOT NULL, digest TEXT NOT NULL, expires_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS model_leases(
  id TEXT PRIMARY KEY, user_id TEXT NOT NULL UNIQUE, expires_at REAL NOT NULL);
 """
@@ -68,9 +64,14 @@ class Repository:
         with self.connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
+            db.execute("BEGIN IMMEDIATE")
             columns = {row[1] for row in db.execute("PRAGMA table_info(users)")}
-            if "email" not in columns:
-                db.execute("ALTER TABLE users ADD COLUMN email TEXT")
+            if "email" in columns:
+                db.execute("ALTER TABLE users RENAME COLUMN email TO username")
+                db.execute("DROP INDEX IF EXISTS users_email")
+                db.execute("DROP TABLE IF EXISTS registration_codes")
+            elif "username" not in columns:
+                db.execute("ALTER TABLE users ADD COLUMN username TEXT")
             if "password_hash" not in columns:
                 db.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
             if "role" not in columns:
@@ -79,9 +80,9 @@ class Repository:
                 db.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
             if "last_login_at" not in columns:
                 db.execute("ALTER TABLE users ADD COLUMN last_login_at REAL")
-            db.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email)")
+            db.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_username ON users(username)")
             db.execute("DELETE FROM schema_version")
-            db.execute("INSERT INTO schema_version VALUES(4)")
+            db.execute("INSERT INTO schema_version VALUES(5)")
 
     @contextmanager
     def connect(self):
@@ -115,7 +116,6 @@ class Repository:
         now = time.time()
         with self.connect() as db:
             db.execute("DELETE FROM rate_events WHERE expires_at<=?", (now,))
-            db.execute("DELETE FROM registration_codes WHERE expires_at<=?", (now,))
             db.execute("DELETE FROM model_leases WHERE expires_at<=?", (now,))
             if game_retention_days:
                 old = """SELECT id FROM games WHERE created_at<? AND NOT EXISTS (
@@ -127,7 +127,7 @@ class Repository:
                 db.execute(f"DELETE FROM games WHERE id IN ({old})", cutoff)
             db.execute("""DELETE FROM sessions WHERE expires_at<=?
                           AND NOT EXISTS (SELECT 1 FROM games WHERE session_id=sessions.id)""", (now,))
-            db.execute("""DELETE FROM users WHERE email IS NULL
+            db.execute("""DELETE FROM users WHERE username IS NULL
                           AND NOT EXISTS (SELECT 1 FROM sessions WHERE user_id=users.id)""")
 
     @staticmethod
@@ -155,7 +155,6 @@ class Repository:
                                           (user_id,)).fetchone()
             if count >= 4 or same_user:
                 raise AuthError("AI 服务繁忙，请稍后重试", 429, 1)
-            self._use_rate_limits(db, [(f"model:{user_id}", 10, 60)], now)
             db.execute("INSERT INTO model_leases VALUES(?,?,?)", (lease, user_id, now + 300))
         try:
             yield
@@ -165,7 +164,7 @@ class Repository:
 
     def user(self, uid):
         with self.connect() as db:
-            row = db.execute("SELECT id,display_name,email,role,is_active FROM users WHERE id=?", (uid,)).fetchone()
+            row = db.execute("SELECT id,display_name,username,role,is_active FROM users WHERE id=?", (uid,)).fetchone()
             return dict(row) if row else None
 
     def rename(self, uid, name):
@@ -187,68 +186,39 @@ class Repository:
         db.execute("UPDATE sessions SET expires_at=0 WHERE id=?", (old_sid,))
         return dict(db.execute("SELECT * FROM sessions WHERE id=?", (new_sid,)).fetchone())
 
-    def issue_registration_code(self, sid, email):
-        code = secrets.token_urlsafe(24)
-        with self.connect() as db:
-            now = time.time()
-            inserted = db.execute("""INSERT OR REPLACE INTO registration_codes
-                                     SELECT s.id,?,?,? FROM sessions s JOIN users u ON u.id=s.user_id
-                                     WHERE s.id=? AND s.expires_at>? AND u.email IS NULL""",
-                                  (email, self._code_digest(code), now + 600, sid, now))
-            if not inserted.rowcount:
-                raise AuthError("会话已过期，请刷新页面", 403)
-        return code
-
-    @staticmethod
-    def _code_digest(code):
-        return hashlib.sha256(code.encode("ascii")).hexdigest()
-
-    def register(self, sid, email, password, display_name, code):
-        email = email.strip().lower()
-        digest = self._code_digest(code)
-        valid_code = """SELECT 1 FROM registration_codes
-                        WHERE session_id=? AND email=? AND digest=? AND expires_at>?"""
-        with self.connect() as db:
-            if not db.execute(valid_code, (sid, email, digest, time.time())).fetchone():
-                raise AuthError("邮箱验证码无效或已过期", 400)
-            if db.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
-                raise AuthError("无法创建账号，请登录或使用其他邮箱", 409)
+    def register(self, sid, username, password, display_name):
+        username = username.strip().lower()
         password_hash = hash_password(password)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             now = time.time()
-            current = db.execute("""SELECT u.id,u.email FROM users u JOIN sessions s ON s.user_id=u.id
+            current = db.execute("""SELECT u.id,u.username FROM users u JOIN sessions s ON s.user_id=u.id
                                     WHERE s.id=? AND s.expires_at>?""", (sid, now)).fetchone()
             if not current:
                 raise AuthError("会话已过期，请刷新页面", 403)
-            if current["email"]:
+            if current["username"]:
                 raise AuthError("当前已登录，请先退出", 409)
-            consumed = db.execute("""DELETE FROM registration_codes
-                                     WHERE session_id=? AND email=? AND digest=? AND expires_at>?""",
-                                  (sid, email, digest, now))
-            if not consumed.rowcount:
-                raise AuthError("邮箱验证码无效或已过期", 400)
             try:
-                db.execute("UPDATE users SET email=?,password_hash=?,display_name=?,last_login_at=? WHERE id=?",
-                           (email, password_hash, display_name, now, current["id"]))
+                db.execute("UPDATE users SET username=?,password_hash=?,display_name=?,last_login_at=? WHERE id=?",
+                           (username, password_hash, display_name, now, current["id"]))
             except sqlite3.IntegrityError as exc:
-                raise AuthError("无法创建账号，请登录或使用其他邮箱", 409) from exc
+                raise AuthError("无法创建账号，请登录或使用其他账号", 409) from exc
             new_session = self._rotate_session(db, sid, current["id"], sid)
         return new_session, self.user(current["id"])
 
-    def login(self, sid, email, password):
-        email = email.strip().lower()
+    def login(self, sid, username, password):
+        username = username.strip().lower()
         with self.connect() as db:
-            current = db.execute("""SELECT u.email FROM users u JOIN sessions s ON s.user_id=u.id
+            current = db.execute("""SELECT u.username FROM users u JOIN sessions s ON s.user_id=u.id
                                     WHERE s.id=? AND s.expires_at>?""", (sid, time.time())).fetchone()
             if not current:
                 raise AuthError("会话已过期，请刷新页面", 403)
-            if current["email"]:
+            if current["username"]:
                 raise AuthError("当前已登录，请先退出", 409)
-            account = db.execute("SELECT id,password_hash FROM users WHERE email=?", (email,)).fetchone()
+            account = db.execute("SELECT id,password_hash FROM users WHERE username=?", (username,)).fetchone()
             verified = verify_password(password, account["password_hash"] if account else DUMMY_PASSWORD_HASH)
             if not account or not verified:
-                raise AuthError("邮箱或密码错误", 401)
+                raise AuthError("账号或密码错误", 401)
             active = db.execute("SELECT is_active FROM users WHERE id=?", (account["id"],)).fetchone()[0]
             if not active:
                 raise AuthError("账号已被禁用，请联系管理员", 403)
@@ -277,34 +247,34 @@ class Repository:
             db.execute("UPDATE sessions SET expires_at=0 WHERE user_id=? AND id<>?", (row["id"], sid))
         return self.user(row["id"])
 
-    def create_admin(self, email, password, display_name):
-        email = email.strip().lower()
+    def create_admin(self, username, password, display_name):
+        username = username.strip().lower()
         with self.connect() as db:
             try:
-                db.execute("""INSERT INTO users(id,display_name,created_at,email,password_hash,role)
+                db.execute("""INSERT INTO users(id,display_name,created_at,username,password_hash,role)
                               VALUES(?,?,?,?,?,'admin')""",
-                           (str(uuid.uuid4()), display_name, time.time(), email, hash_password(password)))
+                           (str(uuid.uuid4()), display_name, time.time(), username, hash_password(password)))
             except sqlite3.IntegrityError as exc:
-                raise AuthError("该邮箱已存在", 409) from exc
+                raise AuthError("该账号已存在", 409) from exc
 
     def admin_users(self, query="", limit=50, offset=0):
         pattern = f"%{query.strip()}%"
         with self.connect() as db:
-            rows = db.execute("""SELECT u.id,u.email,u.display_name,u.created_at,u.last_login_at,u.is_active,
+            rows = db.execute("""SELECT u.id,u.username,u.display_name,u.created_at,u.last_login_at,u.is_active,
                                 COUNT(g.id) AS game_count FROM users u
                                 LEFT JOIN sessions s ON s.user_id=u.id
                                 LEFT JOIN games g ON g.session_id=s.id
-                                WHERE u.email IS NOT NULL AND u.role='player'
-                                  AND (u.email LIKE ? OR u.display_name LIKE ?)
+                                WHERE u.username IS NOT NULL AND u.role='player'
+                                  AND (u.username LIKE ? OR u.display_name LIKE ?)
                                 GROUP BY u.id ORDER BY u.created_at DESC LIMIT ? OFFSET ?""",
                               (pattern, pattern, limit, offset)).fetchall()
-            total = db.execute("""SELECT COUNT(*) FROM users WHERE email IS NOT NULL AND role='player'
-                                  AND (email LIKE ? OR display_name LIKE ?)""", (pattern, pattern)).fetchone()[0]
+            total = db.execute("""SELECT COUNT(*) FROM users WHERE username IS NOT NULL AND role='player'
+                                  AND (username LIKE ? OR display_name LIKE ?)""", (pattern, pattern)).fetchone()[0]
             return {"users": [dict(row) for row in rows], "total": total}
 
     def admin_update_user(self, uid, display_name=None, is_active=None):
         with self.connect() as db:
-            row = db.execute("SELECT id FROM users WHERE id=? AND email IS NOT NULL AND role='player'", (uid,)).fetchone()
+            row = db.execute("SELECT id FROM users WHERE id=? AND username IS NOT NULL AND role='player'", (uid,)).fetchone()
             if not row:
                 raise AuthError("用户不存在", 404)
             if display_name is not None:

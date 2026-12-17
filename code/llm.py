@@ -14,6 +14,10 @@ class ModelError(Exception):
     """可安全展示给用户的模型错误。"""
 
 
+class ModelOutputError(ModelError):
+    """模型返回的正文无法解析为完整 JSON 对象。"""
+
+
 JSON_PROTOCOL = """输出协议优先：只输出任务要求的单个标准 JSON 对象，不得输出推理、解释、Markdown 或 XML。
 使用双引号并转义字符串中的双引号和换行；不使用注释、尾逗号、NaN、Infinity。输出前在内部检查括号闭合与必填字段。"""
 
@@ -31,7 +35,7 @@ def parse_json_object(content):
         return result
 
     if not isinstance(content, str) or not content.strip():
-        raise ModelError("DeepSeek 未返回 JSON 正文，可能只生成了思考内容；请重试当前操作。")
+        raise ModelOutputError("DeepSeek 未返回 JSON 正文，可能只生成了思考内容；请重试当前操作。")
     content = content.strip()
     # 兼容完整代码围栏，不从混杂文字中猜取JSON或修补残缺答案。
     if content.startswith("```"):
@@ -44,7 +48,7 @@ def parse_json_object(content):
             raise ValueError("需要对象")
         return value
     except (ValueError, TypeError) as exc:
-        raise ModelError("DeepSeek 正文不是合法 JSON 对象，本次结果未写入游戏；请重试当前操作。") from exc
+        raise ModelOutputError("DeepSeek 正文不是合法 JSON 对象，本次结果未写入游戏；请重试当前操作。") from exc
 
 
 def connection_error(exc, timeout):
@@ -149,7 +153,7 @@ class ModelClient:
             result = json.loads(raw)
             choice = result["choices"][0]
             if choice.get("finish_reason") == "length":
-                raise ModelError("DeepSeek 输出达到长度上限被截断，未采纳残缺答案；请重试当前操作。")
+                raise ModelOutputError("DeepSeek 输出达到长度上限被截断，未采纳残缺答案；请重试当前操作。")
             if choice.get("finish_reason") == "content_filter":
                 raise ModelError("DeepSeek 未生成当前内容，请更换故事主题或问题。")
             return parse_json_object(choice["message"].get("content"))

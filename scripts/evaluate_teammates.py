@@ -146,18 +146,14 @@ def main(argv=None):
     model = CountingModel(ModelClient())
     engine = AgentEngine(model)
     limits = {name: getattr(args, name) for name in DEFAULTS}
-    email = "evaluation@example.com"
-    codes = {}
 
     with tempfile.TemporaryDirectory(prefix="teammate-eval-") as directory:
-        app = create_app(Path(directory) / "eval.sqlite3", engine, registration_mailer=codes.__setitem__)
+        app = create_app(Path(directory) / "eval.sqlite3", engine)
         with TestClient(app, base_url="https://testserver") as client:
             state = client.get("/api/state").json()
             client.headers["X-CSRF-Token"] = state["csrf"]
-            client.post("/api/users/registration-code", json={"email": email}).raise_for_status()
             registered = client.post("/api/users/register", json={
-                "email": email, "password": "evaluation-password", "display_name": "评测玩家",
-                "verification_code": codes[email],
+                "username": "evaluation", "password": "evaluation-password", "display_name": "评测玩家",
             })
             if registered.status_code != 200:
                 raise SystemExit("评测账号注册失败：%s" % registered.text)

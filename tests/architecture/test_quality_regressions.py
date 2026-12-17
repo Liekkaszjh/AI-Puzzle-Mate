@@ -37,14 +37,12 @@ def test_random_selection_preserves_singleton_and_avoids_previous_puzzle(tmp_pat
         previous = stored["puzzle"]["id"]
 
 
-@pytest.mark.parametrize("email", ["missing-at", "@domain.com", "a@domain", "a@.com",
-                                   "a@domain.", "a@@domain.com", "a@do main.com",
-                                   "a@" + "x." * 250 + "end"])
-def test_admin_rejects_invalid_email_before_password_prompt(tmp_path, monkeypatch, email):
-    monkeypatch.setattr(sys, "argv", ["create_admin.py", "--email", email,
+@pytest.mark.parametrize("username", ["ab", "a@domain.com", "a b", "汉字账号", "a" * 31])
+def test_admin_rejects_invalid_username_before_password_prompt(tmp_path, monkeypatch, username):
+    monkeypatch.setattr(sys, "argv", ["create_admin.py", "--username", username,
                                      "--database", str(tmp_path / "invalid.sqlite3")])
     def unexpected_prompt(_):
-        pytest.fail("Invalid email must be rejected before requesting a password")
+        pytest.fail("Invalid username must be rejected before requesting a password")
     monkeypatch.setattr(admin_cli.getpass, "getpass", unexpected_prompt)
     with pytest.raises(SystemExit) as exc:
         admin_cli.main()
@@ -52,26 +50,16 @@ def test_admin_rejects_invalid_email_before_password_prompt(tmp_path, monkeypatc
     assert not (tmp_path / "invalid.sqlite3").exists()
 
 
-def test_admin_normalizes_email_and_creates_account(tmp_path, monkeypatch, capsys):
+def test_admin_normalizes_username_and_creates_account(tmp_path, monkeypatch, capsys):
     database = tmp_path / "admin.sqlite3"
-    monkeypatch.setattr(sys, "argv", ["create_admin.py", "--email", " Admin@Example.COM ",
+    monkeypatch.setattr(sys, "argv", ["create_admin.py", "--username", " Admin ",
                                      "--name", " 负责人 ", "--database", str(database)])
     monkeypatch.setattr(admin_cli.getpass, "getpass", lambda _: "test-only-password")
     admin_cli.main()
     with Repository(database).connect() as db:
-        user = db.execute("SELECT email,display_name,role,password_hash FROM users").fetchone()
-    assert tuple(user)[:3] == ("admin@example.com", "负责人", "admin")
+        user = db.execute("SELECT username,display_name,role,password_hash FROM users").fetchone()
+    assert tuple(user)[:3] == ("admin", "负责人", "admin")
     assert user["password_hash"] != "test-only-password"
     output = capsys.readouterr().out
-    assert "admin@example.com" in output
+    assert "admin" in output
     assert "test-only-password" not in output
-
-
-@pytest.mark.parametrize(("email", "expected"), [
-    ("a@b.c", True), ("a@b..", True), ("a@...", True), ("a@b.c.", True),
-    ("a@" + "b" * 250 + ".c", True), ("a@" + "b" * 251 + ".c", False),
-])
-def test_admin_parser_preserves_existing_grammar_and_length_boundary(email, expected):
-    # The legacy regex allows dots on either side of its separating dot.
-    # This refactoring must not silently introduce a stricter email policy.
-    assert admin_cli.valid_email(email) is expected

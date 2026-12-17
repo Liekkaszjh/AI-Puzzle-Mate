@@ -9,7 +9,9 @@ export function createApi(fetcher = globalThis.fetch.bind(globalThis)) {
     }
     const response = await fetcher(`/api/${path}`, options)
     const result = await response.json()
-    if (!response.ok) throw new Error(result.error || '请求失败，请重试')
+    if (!response.ok) {
+      throw Object.assign(new Error(result.error || '请求失败，请重试'), { code: result.code })
+    }
     if (result.csrf) csrf = result.csrf
     return result
   }

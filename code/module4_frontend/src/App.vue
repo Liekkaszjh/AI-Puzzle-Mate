@@ -8,13 +8,24 @@ import AdminUsers from './components/AdminUsers.vue'
 
 const state = ref(null), user = ref(null), busy = ref(false), error = ref(''), notice = ref('')
 const source = ref('existing'), playMode = ref('coop'), theme = ref(''), text = ref(''), answer = ref(''), name = ref('')
-const authMode = ref('login'), email = ref(''), password = ref(''), currentPassword = ref(''), newPassword = ref('')
-const verificationCode = ref('')
+const authMode = ref('login'), username = ref(''), password = ref(''), currentPassword = ref(''), newPassword = ref('')
+const isHttp = window.location.protocol === 'http:'
+const betaGranted = ref(null), inviteCode = ref('')
+
 const teammateCount = ref(2), speaker = ref('')
 const playing = computed(() => state.value?.status === 'playing')
 const playerTurn = computed(() => playing.value && state.value.next_actor === 'player')
-const signedIn = computed(() => Boolean(user.value?.email))
+const signedIn = computed(() => Boolean(user.value?.username))
 const isAdmin = computed(() => user.value?.role === 'admin')
+
+function lockBetaAccess() {
+  betaGranted.value = false
+  state.value = null
+  user.value = null
+  password.value = ''
+  currentPassword.value = ''
+  newPassword.value = ''
+}
 
 async function run(task) {
   if (busy.value) return
@@ -23,9 +34,37 @@ async function run(task) {
   notice.value = ''
   try { await task() } catch (e) {
     error.value = e.message
-    try { state.value = await api('state') } catch { /* Keep the last usable state when offline. */ }
+    if (e.code === 'invite_required') {
+      lockBetaAccess()
+    } else if (betaGranted.value && state.value) {
+      try { state.value = await api('state') } catch (stateError) {
+        if (stateError.code === 'invite_required') lockBetaAccess()
+      }
+    }
   } finally { busy.value = false; speaker.value = '' }
 }
+
+async function loadSite() {
+  const access = await api('beta-access')
+  if (!access.granted) {
+    lockBetaAccess()
+    return
+  }
+  const currentState = await api('state')
+  user.value = await api('users/me')
+  name.value = signedIn.value ? user.value.display_name : ''
+  state.value = currentState
+  betaGranted.value = true
+}
+
+async function submitInvite() {
+  await run(async () => {
+    await api('beta-access', { code: inviteCode.value })
+    inviteCode.value = ''
+    await loadSite()
+  })
+}
+
 async function teammate() {
   // One request per named teammate: every completed turn is persisted and visible.
   while (state.value?.status === 'playing' && state.value.next_actor === 'teammate') {
@@ -41,38 +80,25 @@ async function ask() {
     if (state.value.next_actor === 'teammate') await teammate()
   })
 }
-function sendRegistrationCode() {
-  return run(async () => {
-    const result = await api('users/registration-code', { email: email.value })
-    verificationCode.value = ''
-    notice.value = result.message
-  })
-}
-
 async function submitAuth() {
   await run(async () => {
-    const payload = { email: email.value, password: password.value }
-    if (authMode.value === 'register') {
-      payload.display_name = name.value
-      payload.verification_code = verificationCode.value
-    }
+    const payload = { username: username.value, password: password.value }
+    if (authMode.value === 'register' && name.value) payload.display_name = name.value
     const result = await api(`users/${authMode.value}`, payload)
     user.value = result.user
     name.value = result.user.display_name
     state.value = await api('state')
     password.value = ''
-    verificationCode.value = ''
   })
 }
 async function signOut() {
   await run(async () => {
     const result = await api('users/logout', {})
     user.value = result.user
-    name.value = result.user.display_name
+    name.value = ''
     authMode.value = 'login'
-    email.value = ''
+    username.value = ''
     password.value = ''
-    verificationCode.value = ''
     currentPassword.value = ''
     newPassword.value = ''
     state.value = await api('state')
@@ -86,38 +112,43 @@ async function updatePassword() {
     notice.value = '密码已更新，其他设备需要重新登录。'
   })
 }
-onMounted(() => run(async () => {
-  state.value = await api('state')
-  user.value = await api('users/me')
-  name.value = user.value.display_name
-}))
+onMounted(() => run(loadSite))
 </script>
 
 <template>
   <main>
     <header><div><span class="eyebrow">AI PUZZLE MATE</span><h1>问渊 <small>一起还原故事的真相</small></h1></div>
-      <span class="badge">{{ state?.mode === 'llm' ? 'DeepSeek 模式' : '离线演示' }}</span></header>
-    <p v-if="error" role="alert" class="error">{{ error }} <button :disabled="busy" @click="run(async () => { state = await api('state') })">刷新状态</button></p>
+      <span v-if="state" class="badge">{{ state.mode === 'llm' ? 'DeepSeek 模式' : '离线演示' }}</span></header>
+    <p v-if="error && betaGranted !== false" role="alert" class="error">{{ error }} <button :disabled="busy" @click="run(loadSite)">刷新状态</button></p>
     <p v-if="notice" role="status">{{ notice }}</p>
-    <p v-if="!state && !error">正在准备推理桌……</p>
-    <template v-if="state">
+    <section v-if="betaGranted === false" class="panel beta-gate" aria-labelledby="beta-title">
+      <h2 id="beta-title">问渊内测</h2>
+      <form class="beta-form" @submit.prevent="submitInvite">
+        <label for="beta-invite">请输入内测邀请码</label>
+        <input id="beta-invite" v-model.trim="inviteCode" type="password" autocomplete="off"
+               maxlength="128" required :disabled="busy" :aria-describedby="error ? 'invite-error' : undefined">
+        <p v-if="error" id="invite-error" role="alert" class="beta-error">{{ error }}</p>
+        <button type="submit" class="primary" :disabled="busy || !inviteCode">{{ busy ? '正在验证……' : '进入问渊' }}</button>
+      </form>
+    </section>
+    <p v-else-if="!state && !error">正在准备推理桌……</p>
+    <template v-else-if="state">
       <section class="panel account">
         <h2>{{ !signedIn ? '登录或注册' : isAdmin ? '管理员账户' : '玩家账户' }}</h2>
-        <p v-if="signedIn">已登录：{{ user.email }}</p>
+        <p v-if="signedIn">已登录：{{ user.username }}</p>
         <p v-else>请先注册或登录，登录后才能开始游戏。</p>
         <form v-if="!signedIn" class="account-form" @submit.prevent="submitAuth">
           <div class="auth-switch">
             <button type="button" :aria-pressed="authMode === 'login'" :disabled="busy" @click="authMode = 'login'">登录</button>
             <button type="button" :aria-pressed="authMode === 'register'" :disabled="busy" @click="authMode = 'register'">注册</button>
           </div>
-          <label>邮箱<input v-model.trim="email" type="email" autocomplete="email" maxlength="254" required :disabled="busy" @input="verificationCode = ''"></label>
-          <label v-if="authMode === 'register'">注册昵称<input v-model.trim="name" maxlength="30" required :disabled="busy"></label>
-          <label>密码<input v-model="password" type="password" :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'" :minlength="authMode === 'register' ? 8 : undefined" maxlength="128" required :disabled="busy"></label>
-          <template v-if="authMode === 'register'">
-            <button type="button" :disabled="busy || !email" @click="sendRegistrationCode">发送验证码</button>
-            <label>验证码<input v-model.trim="verificationCode" autocomplete="one-time-code" pattern="[A-Za-z0-9_\\-]{32}" maxlength="32" required :disabled="busy"></label>
-          </template>
-          <button type="submit" class="primary" :disabled="busy">{{ authMode === 'register' ? '创建账号' : '邮箱登录' }}</button>
+          <label>账号<input v-model.trim="username" autocomplete="username" :maxlength="authMode === 'register' ? 30 : 254" :pattern="authMode === 'register' ? '[A-Za-z0-9_\\-]{3,30}' : undefined" required :disabled="busy"></label>
+          <label v-if="authMode === 'register'">注册昵称<input v-model.trim="name" maxlength="30" :disabled="busy"></label>
+          <label>密码<input v-model="password" type="password" :autocomplete="authMode === 'register' ? 'new-password' : 'current-password'" :aria-describedby="authMode === 'register' ? 'registration-password-note' : undefined" :minlength="authMode === 'register' ? 8 : undefined" maxlength="128" required :disabled="busy"></label>
+          <button type="submit" class="primary" :disabled="busy">{{ authMode === 'register' ? '创建账号' : '登录' }}</button>
+          <p v-if="authMode === 'register'" id="registration-password-note" class="registration-password-note">
+            <template v-if="isHttp">本站目前使用 HTTP，密码和登录信息在传输时可能被截获。</template>请为问渊设置独立密码，避免复用其他账号的密码。
+          </p>
         </form>
         <template v-else>
           <form class="profile" @submit.prevent="run(async () => { user = await api('users/me', { display_name: name }, 'PATCH') })">

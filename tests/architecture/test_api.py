@@ -23,7 +23,7 @@ def client(tmp_path, engine, register_account):
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
         registered = register_account(client, {
-            "email": "game@example.com", "password": "game-password", "display_name": "游戏玩家"
+            "username": "game", "password": "game-password", "display_name": "游戏玩家"
         }).json()
         client.headers["X-CSRF-Token"] = registered["csrf"]
         yield client
@@ -58,7 +58,7 @@ def test_persistence_including_user_and_csrf_survives_new_app(tmp_path, engine, 
         state = first.get("/api/state").json()
         first.headers["X-CSRF-Token"] = state["csrf"]
         registered = register_account(first, {
-            "email": "restart@example.com", "password": "restart-password", "display_name": "玩家甲"
+            "username": "restart", "password": "restart-password", "display_name": "玩家甲"
         }).json()
         first.headers["X-CSRF-Token"] = registered["csrf"]
         first.patch("/api/users/me", json={"display_name": "玩家甲"})

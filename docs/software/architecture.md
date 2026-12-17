@@ -49,9 +49,8 @@ Repository 管理会话、公开记忆、题库和游戏快照。创建新局与
 | GET | `/api/state` | 无 | 公开游戏状态、csrf |
 | GET | `/api/users/me` | 无 | 用户 id、display_name |
 | PATCH | `/api/users/me` | `{display_name:"玩家甲"}` | 用户资料 |
-| POST | `/api/users/registration-code` | `{email}` | 发送验证码，返回 202 |
-| POST | `/api/users/register` | `{email,password,display_name,verification_code}` | 核对邮箱、会话和验证码后创建账号并登录，返回 `{user,csrf}` |
-| POST | `/api/users/login` | `{email,password}` | 登录，返回 `{user,csrf}` |
+| POST | `/api/users/register` | `{username,password,display_name?}` | 创建账号并登录，返回 `{user,csrf}` |
+| POST | `/api/users/login` | `{username,password}` | 登录，返回 `{user,csrf}` |
 | POST | `/api/users/logout` | `{}` | 退出并转为未登录会话，返回 `{user,csrf}` |
 | POST | `/api/users/password` | `{current_password,new_password}` | 修改密码并使其他会话过期 |
 | GET | `/api/admin/users` | `q,limit,offset` 查询参数 | 管理员搜索与分页查看注册玩家、游戏数 |
@@ -106,9 +105,9 @@ npm run build
 
 ## 当前范围
 
-用户管理分为玩家端和管理端。验证码绑定请求它的未登录会话和邮箱，10 分钟有效，成功注册后失效。管理员通过 `scripts/create_admin.py` 交互式创建，管理端可查看和搜索注册玩家、游戏数、注册与最近登录时间，修改昵称及启用或禁用账号。禁用使现有会话失效。密码以 PBKDF2-SHA256 加随机盐存储。密码找回和多人实时房间尚未实现。
+用户管理分为玩家端和管理端。管理员通过 `scripts/create_admin.py` 交互式创建，管理端可查看和搜索注册玩家、游戏数、注册与最近登录时间，修改昵称及启用或禁用账号。禁用使现有会话失效。密码以 PBKDF2-SHA256 加随机盐存储。密码找回和多人实时房间尚未实现。
 
-登录限流同时按账号和客户端 IP 生效。每个账号每 60 秒最多 10 次真实模型调用，允许同一账号同时进行 1 次、整个后端同时进行 4 次。SQLite 共享限流和并发状态。LangGraph 出题在单次请求内运行，生成调用同步占用后端工作线程。启动时和运行期间定期回收过期验证码、无对局的过期会话及无会话访客，`GAME_RETENTION_DAYS` 可额外清理旧对局。
+登录限流同时按账号和客户端 IP 生效。模型调用允许同一账号同时进行 1 次、整个后端同时进行 4 次。SQLite 共享限流和并发状态。LangGraph 出题在单次请求内运行，生成调用同步占用后端工作线程。启动时和运行期间定期回收无对局的过期会话及无会话访客，`GAME_RETENTION_DAYS` 可额外清理旧对局。
 
 ## 技术资料
 

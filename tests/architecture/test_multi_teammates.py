@@ -17,7 +17,7 @@ def game(tmp_path, monkeypatch, register_account):
         state = client.get("/api/state").json()
         client.headers["X-CSRF-Token"] = state["csrf"]
         registered = register_account(client, {
-            "email": "multi@example.com", "password": "multi-password", "display_name": "联调玩家"
+            "username": "multi", "password": "multi-password", "display_name": "联调玩家"
         }).json()
         client.headers["X-CSRF-Token"] = registered["csrf"]
         yield client, engine, path

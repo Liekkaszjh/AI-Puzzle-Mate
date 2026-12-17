@@ -2,7 +2,7 @@
 import uuid
 from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
-from llm import ModelError
+from llm import ModelError, ModelOutputError
 from contracts import JsonModel
 from .agents import PlannerAgent, AuthorAgent, ReviewerAgent, ReviserAgent
 from .guardrails import GuardrailError, validate_theme, validate_references, validate_candidate
@@ -20,12 +20,13 @@ class GenerationState(TypedDict, total=False):
     trace: list[str]
     reviews: list[dict]
     guardrail_error: str
+    review_retried: bool
 
 
 class PuzzleWorkflow:
     def __init__(self, model: JsonModel, max_revisions: int = 2, retriever=None):
-        if not 0 <= max_revisions <= 3:
-            raise ValueError("max_revisions must be between 0 and 3")
+        if not 0 <= max_revisions <= 6:
+            raise ValueError("max_revisions must be between 0 and 6")
         self.model = model
         self.demo = model.demo
         self.max_revisions = max_revisions
@@ -53,18 +54,25 @@ class PuzzleWorkflow:
         return {"references": validate_references(self.retriever.search(state["theme"])), "trace": ["retrieval"]}
 
     def _plan(self, state):
-        plan = self.planner.run(state["theme"], state["references"])
+        inputs = (state["theme"], state["references"])
+        try:
+            plan = self.planner.run(*inputs)
+        except (ModelOutputError, GuardrailError):
+            plan = self.planner.run(*inputs)
         return {"plan": plan, "trace": state["trace"] + ["planner"]}
 
     def _draft(self, state, revision=False):
-        if revision:
-            candidate = self.reviser.run(state["theme"], state["plan"], state["references"],
-                                         state["candidate"], state["feedback"])
-        else:
-            candidate = self.author.run(state["theme"], state["plan"], state["references"])
+        candidate = {}
         error = ""
         try:
+            if revision:
+                candidate = self.reviser.run(state["theme"], state["plan"], state["references"],
+                                             state["candidate"], state["feedback"])
+            else:
+                candidate = self.author.run(state["theme"], state["plan"], state["references"])
             candidate = validate_candidate(candidate)
+        except ModelOutputError:
+            error = "上一版未返回完整的 JSON 对象。请用更简短的故事重新生成，严格使用规定结构。"
         except GuardrailError as exc:
             error = str(exc)
         return {"candidate": candidate, "guardrail_error": error, "attempts": state["attempts"] + 1,
@@ -78,11 +86,20 @@ class PuzzleWorkflow:
 
     def _review(self, state):
         # Bad structures are never sent to the semantic reviewer or accepted by its approval.
+        review_retried = state.get("review_retried", False)
         if state.get("guardrail_error"):
             result = {"approved": False, "feedback": state["guardrail_error"]}
         else:
-            result = self.reviewer.run(state["theme"], state["plan"], state["references"], state["candidate"])
-        return {**result, "reviews": state["reviews"] + [result], "trace": state["trace"] + ["reviewer"]}
+            inputs = (state["theme"], state["plan"], state["references"], state["candidate"])
+            try:
+                result = self.reviewer.run(*inputs)
+            except (ModelOutputError, GuardrailError):
+                if review_retried:
+                    raise
+                review_retried = True
+                result = self.reviewer.run(*inputs)
+        return {**result, "review_retried": review_retried, "reviews": state["reviews"] + [result],
+                "trace": state["trace"] + ["reviewer"]}
 
     def _route(self, state):
         if state["approved"]:

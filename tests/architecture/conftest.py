@@ -1,7 +1,5 @@
 import pytest
 
-import module3_host.api.app as api_app
-
 
 @pytest.fixture(autouse=True)
 def local_cookies(monkeypatch):
@@ -9,18 +7,8 @@ def local_cookies(monkeypatch):
 
 
 @pytest.fixture
-def registration_codes(monkeypatch):
-    codes = {}
-    monkeypatch.setattr(api_app, "send_registration_code", codes.__setitem__)
-    return codes
-
-
-@pytest.fixture
-def register_account(registration_codes):
+def register_account():
     def register(client, payload):
-        email = payload["email"].lower()
-        response = client.post("/api/users/registration-code", json={"email": email})
-        assert response.status_code == 202, response.text
-        return client.post("/api/users/register", json={**payload, "verification_code": registration_codes[email]})
+        return client.post("/api/users/register", json=payload)
 
     return register

@@ -1,6 +1,6 @@
 import pytest
 
-from llm import ModelError
+from llm import ModelError, ModelOutputError
 from engine import AgentEngine
 
 
@@ -16,7 +16,10 @@ class ScriptedModel:
 
     def complete_json(self, system, payload, max_tokens=1200):
         self.calls.append(payload)
-        return next(self.results)
+        result = next(self.results)
+        if isinstance(result, Exception):
+            raise result
+        return result
 
 
 PLAN = {"scene": "住宅", "mechanism": "定时开关", "requirements": ["解释设置动机"]}
@@ -48,8 +51,28 @@ def test_review_failure_is_bounded_and_does_not_return_a_story():
 
 @pytest.mark.parametrize("review", [{"approved": "true", "feedback": ""}, {"approved": False, "feedback": ""}, {"approved": True, "feedback": 2}])
 def test_bad_reviewer_protocol_is_rejected(review):
+    model = ScriptedModel([PLAN, CANDIDATE, review, review])
     with pytest.raises(ModelError, match="审核结果无效"):
-        AgentEngine(ScriptedModel([PLAN, CANDIDATE, review])).generate("灯")
+        AgentEngine(model).generate("灯")
+    assert len(model.calls) == 4
+
+
+def test_planning_and_review_format_errors_can_recover_without_redrafting():
+    model = ScriptedModel([{}, PLAN, CANDIDATE, ModelOutputError("无法解析正文"),
+                           {"approved": True, "feedback": ""}])
+    result = AgentEngine(model, max_revisions=0).generate("灯")
+    assert result["generation"]["attempts"] == 1
+    assert model.calls[0] == model.calls[1]
+    assert model.calls[3] == model.calls[4]
+
+
+def test_review_retry_is_shared_across_drafts():
+    invalid = ModelOutputError("无法解析正文")
+    model = ScriptedModel([PLAN, CANDIDATE, invalid, {"approved": False, "feedback": "核心设定矛盾"},
+                           CANDIDATE, invalid])
+    with pytest.raises(ModelOutputError, match="无法解析正文"):
+        AgentEngine(model).generate("灯")
+    assert len(model.calls) == 6
 
 
 def test_malformed_candidate_is_blocked_before_reviewer_then_repaired():
@@ -59,6 +82,16 @@ def test_malformed_candidate_is_blocked_before_reviewer_then_repaired():
     assert "候选必须" in model.calls[2]["review"]
     assert model.calls[3]["candidate"] == CANDIDATE
     assert len(model.calls) == 4
+
+
+def test_unparseable_draft_uses_revision_budget_and_is_reviewed():
+    model = ScriptedModel([PLAN, ModelOutputError("无法解析正文"), CANDIDATE,
+                           {"approved": True, "feedback": ""}])
+    result = AgentEngine(model, max_revisions=1).generate("灯")
+    assert result["generation"]["attempts"] == 2
+    assert model.calls[2]["previous"] == {}
+    assert "JSON" in model.calls[2]["review"]
+    assert model.calls[3]["candidate"] == CANDIDATE
 
 
 def test_zero_revisions_and_distinct_agent_prompts():
@@ -103,7 +136,7 @@ def test_default_api_wires_rag_persists_graph_and_hides_secrets(tmp_path, monkey
     with TestClient(create_app(database)) as client:
         client.headers["X-CSRF-Token"] = client.get("/api/state").json()["csrf"]
         registered = register_account(client, {
-            "email": "workflow@example.com", "password": "workflow-password", "display_name": "流程玩家"
+            "username": "workflow", "password": "workflow-password", "display_name": "流程玩家"
         }).json()
         client.headers["X-CSRF-Token"] = registered["csrf"]
         first = client.post("/api/new", json={"source": "new", "theme": "灯"})

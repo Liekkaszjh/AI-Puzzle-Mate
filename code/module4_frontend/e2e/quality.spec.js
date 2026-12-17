@@ -1,18 +1,17 @@
 import { test, expect } from '@playwright/test'
-import { submitRegistration } from './registration.js'
 
 async function register(page) {
   await page.getByRole('button', { name: '注册', exact: true }).click()
-  await page.getByLabel('邮箱').fill(`quality-${Date.now()}@example.com`)
+  await page.getByLabel('账号').fill(`quality-${Date.now()}`)
   await page.getByLabel('注册昵称').fill('质量回归玩家')
   await page.getByLabel('密码', { exact: true }).fill('quality-test-password')
-  await submitRegistration(page)
+  await page.getByRole('button', { name: '创建账号' }).click()
   await expect(page.getByRole('button', { name: '开始新的一局' })).toBeEnabled()
 }
 
 test('form submit intent stays explicit through login, setup and game controls', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: '邮箱登录' })).toHaveAttribute('type', 'submit')
+  await expect(page.locator('button[type=submit]').filter({ hasText: /^登录$/ })).toHaveAttribute('type', 'submit')
   await register(page)
   for (const name of ['保存我的昵称', '修改密码', '开始新的一局']) {
     await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('type', 'submit')

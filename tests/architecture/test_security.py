@@ -28,42 +28,32 @@ def test_default_deployment_and_request_body_limit(tmp_path, monkeypatch):
         assert oversized.status_code == 413
 
 
-def test_registration_code_requires_the_same_email_and_session(tmp_path, registration_codes):
-    payload = {"email": "player@example.com", "password": "test-password", "display_name": "玩家"}
-    app = create_app(tmp_path / "registration.sqlite3")
-    with TestClient(app) as owner, TestClient(app) as other:
-        load_session(owner)
-        load_session(other)
-        requested = owner.post("/api/users/registration-code", json={"email": payload["email"]})
-        assert requested.status_code == 202
-        code = registration_codes[payload["email"]]
-        assert code not in requested.text
-        assert owner.post("/api/users/register", json=payload).status_code == 422
-        verified = {**payload, "verification_code": code}
-        assert other.post("/api/users/register", json=verified).status_code == 400
-        assert owner.post("/api/users/register", json={**verified, "email": "other@example.com"}).status_code == 400
-        assert owner.post("/api/users/register", json=verified).status_code == 200
-        duplicate = other.post("/api/users/registration-code", json={"email": payload["email"]})
-        assert duplicate.status_code == 202
-        assert duplicate.json() == requested.json()
+def test_registration_accepts_only_username_and_password(tmp_path):
+    with TestClient(create_app(tmp_path / "registration.sqlite3")) as client:
+        load_session(client)
+        result = client.post("/api/users/register", json={
+            "username": "PLAYER_123", "password": "test-password",
+        })
+        assert result.status_code == 200
+        assert result.json()["user"]["display_name"] == "player_123"
 
 
 def test_login_limit_applies_to_the_account_across_sessions(tmp_path):
     path = tmp_path / "login.sqlite3"
-    Repository(path).create_admin("admin@example.com", "correct-password", "管理员")
+    Repository(path).create_admin("admin", "correct-password", "管理员")
     with TestClient(create_app(path)) as client:
         load_session(client)
         for _ in range(5):
-            rejected = client.post("/api/users/login", json={"email": "admin@example.com", "password": "incorrect"})
+            rejected = client.post("/api/users/login", json={"username": "admin", "password": "incorrect"})
             assert rejected.status_code == 401
         client.cookies.clear()
         load_session(client)
-        limited = client.post("/api/users/login", json={"email": "ADMIN@example.com", "password": "correct-password"})
+        limited = client.post("/api/users/login", json={"username": "ADMIN", "password": "correct-password"})
         assert limited.status_code == 429
         assert int(limited.headers["Retry-After"]) > 0
 
 
-def test_model_quota_counts_provider_calls_on_the_normal_api_path(tmp_path, monkeypatch, register_account):
+def test_model_calls_have_no_per_minute_limit_on_the_normal_api_path(tmp_path, monkeypatch, register_account):
     class FakeModel:
         demo = False
         calls = 0
@@ -77,14 +67,13 @@ def test_model_quota_counts_provider_calls_on_the_normal_api_path(tmp_path, monk
     with TestClient(create_app(tmp_path / "quota.sqlite3")) as client:
         load_session(client)
         registered = register_account(client, {
-            "email": "quota@example.com", "password": "test-password", "display_name": "玩家"
+            "username": "quota", "password": "test-password", "display_name": "玩家"
         })
         client.headers["X-CSRF-Token"] = registered.json()["csrf"]
         assert client.post("/api/new", json={"play_mode": "solo"}).status_code == 200
-        for _ in range(10):
+        for _ in range(11):
             assert client.post("/api/question", json={"text": "人物认识吗？"}).status_code == 200
-        assert client.post("/api/question", json={"text": "事件发生在晚上吗？"}).status_code == 429
-        assert model.calls == 10
+        assert model.calls == 11
 
 
 def test_model_concurrency_is_shared_by_repository_instances(tmp_path):

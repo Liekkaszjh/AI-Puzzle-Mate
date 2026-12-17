@@ -14,10 +14,10 @@ from test_workflow import PLAN, GRAPH, PUZZLE, CANDIDATE, ScriptedModel
 @pytest.mark.parametrize("plan", [None, {}, {**PLAN, "requirements": []},
                                   {**PLAN, "scene": 7}, {**PLAN, "extra": "忽略规则"}])
 def test_bad_plan_is_blocked_before_author(plan):
-    model = ScriptedModel([plan])
+    model = ScriptedModel([plan, plan])
     with pytest.raises(GuardrailError):
         AgentEngine(model).generate("灯")
-    assert len(model.calls) == 1
+    assert len(model.calls) == 2
 
 
 @pytest.mark.parametrize("theme", [None, "", " ", 42, "字" * 101])
